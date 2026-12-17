@@ -4,7 +4,7 @@ The self-hosted replacement for Confluence and GitBook: a modern editor, real-ti
 import, single sign-on with inherited permissions, an MCP server for AI agents, and pages stored as Markdown in your
 own Azure Blob Storage, Amazon S3 or file share.
 
-- **Website:** https://tonyorg.github.io/openwiki/
+- **Website:** https://tonyorg.github.io/OpenWiki/
 - **This branch:** the compiled release — ready to run, no source code
 - **Licence:** free to use, including at work ([LICENSE](LICENSE)); support plans are sold separately
 
@@ -94,7 +94,7 @@ settings stay in MongoDB.
 ## Support
 
 Run OpenWiki yourself for free, or buy a support plan for help with installation, upgrades, Confluence migration
-and production issues. Contact [admin@tenyspace.com](mailto:admin@tenyspace.com) or see the [website](https://tonyorg.github.io/openwiki/#support).
+and production issues. Contact [admin@tenyspace.com](mailto:admin@tenyspace.com) or see the [website](https://tonyorg.github.io/OpenWiki/#support).
 
 Security issues: see [SECURITY.md](SECURITY.md).
 
