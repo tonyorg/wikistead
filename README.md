@@ -94,7 +94,7 @@ settings stay in MongoDB.
 ## Support
 
 Run OpenWiki yourself for free, or buy a support plan for help with installation, upgrades, Confluence migration
-and production issues. See the [website](https://tonyorg.github.io/openwiki/#support).
+and production issues. Contact [admin@tenyspace.com](mailto:admin@tenyspace.com) or see the [website](https://tonyorg.github.io/openwiki/#support).
 
 Security issues: see [SECURITY.md](SECURITY.md).
 
