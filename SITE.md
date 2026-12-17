@@ -9,7 +9,7 @@ Download links point to `tonyorg/openwiki` (GitHub Releases and `ghcr.io/tonyorg
 address placeholder everywhere in `index.html`:
 
 ```bash
-sed -i 's#support@example.com#you@your-domain.example#g' index.html
+sed -i 's#admin@tenyspace.com#you@your-domain.example#g' index.html
 ```
 
 ## Publishing
