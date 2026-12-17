@@ -1,6 +1,6 @@
 # AI agents and MCP
 
-OpenWiki has a built-in **Model Context Protocol** server so AI agents (Claude, Copilot, Cursor, custom agents) can find, read and maintain content **as a real user**.
+Wikistead has a built-in **Model Context Protocol** server so AI agents (Claude, Copilot, Cursor, custom agents) can find, read and maintain content **as a real user**.
 
 ## Connect an agent
 
@@ -12,7 +12,7 @@ OpenWiki has a built-in **Model Context Protocol** server so AI agents (Claude, 
 ```json
 {
   "mcpServers": {
-    "openwiki": {
+    "wikistead": {
       "url": "https://wiki.example.com/mcp",
       "headers": { "Authorization": "Bearer dvt_..." }
     }
@@ -25,10 +25,10 @@ OpenWiki has a built-in **Model Context Protocol** server so AI agents (Claude, 
 ```json
 {
   "mcpServers": {
-    "openwiki": {
+    "wikistead": {
       "command": "node",
-      "args": ["/opt/openwiki/server/bin/openwiki-mcp.mjs"],
-      "env": { "OPENWIKI_URL": "https://wiki.example.com", "OPENWIKI_TOKEN": "dvt_..." }
+      "args": ["/opt/wikistead/server/bin/wikistead-mcp.mjs"],
+      "env": { "WIKISTEAD_URL": "https://wiki.example.com", "WIKISTEAD_TOKEN": "dvt_..." }
     }
   }
 }

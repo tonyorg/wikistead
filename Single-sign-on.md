@@ -17,7 +17,7 @@ SSO_ENTRA_TENANT_ID=<tenant id>
 SSO_ENTRA_CLIENT_ID=<application id>
 SSO_ENTRA_CLIENT_SECRET=<secret>
 SSO_ENTRA_ALLOWED_DOMAINS=contoso.com
-SSO_ENTRA_ADMIN_GROUPS=<group object id>      # members become OpenWiki administrators
+SSO_ENTRA_ADMIN_GROUPS=<group object id>      # members become Wikistead administrators
 # SSO_ENTRA_AUTHORITY=https://login.microsoftonline.us   # sovereign clouds
 ```
 
@@ -48,8 +48,8 @@ SSO_OIDC_GROUPS_CLAIM=groups
 - Sign-in uses OpenID Connect with PKCE; ID tokens are verified against the provider's signing keys.
 - People are created at first sign-in with `SSO_DEFAULT_PERMISSIONS` (default View), or must be added by an administrator first if you turn that off.
 - Accounts are matched by the provider's subject (Entra object ID), then by e-mail.
-- **Groups** are synced at every sign-in. Unknown groups appear on the Groups page with no permissions: give them View / Write / Edit / Delete there, or link an Entra / Okta group to an OpenWiki group in advance.
-- **Administrator groups** grant and remove the OpenWiki administrator role.
+- **Groups** are synced at every sign-in. Unknown groups appear on the Groups page with no permissions: give them View / Write / Edit / Delete there, or link an Entra / Okta group to an Wikistead group in advance.
+- **Administrator groups** grant and remove the Wikistead administrator role.
 
 ## Password sign-in
 

@@ -1,6 +1,6 @@
 # Kubernetes
 
-OpenWiki pods are **stateless**: content is in Blob / S3 / a shared volume, metadata and live drafts are in MongoDB. Scale out freely. No sticky sessions and no Redis.
+Wikistead pods are **stateless**: content is in Blob / S3 / a shared volume, metadata and live drafts are in MongoDB. Scale out freely. No sticky sessions and no Redis.
 
 ## Examples in the release
 
@@ -16,36 +16,36 @@ Each runs 2 replicas with a readiness probe on `/api/health`, a 5 s `preStop` pa
 
 ```bash
 # 1. image
-docker build -t myacr.azurecr.io/openwiki:1.0.0 . && docker push myacr.azurecr.io/openwiki:1.0.0
+docker build -t myacr.azurecr.io/wikistead:1.0.0 . && docker push myacr.azurecr.io/wikistead:1.0.0
 
 # 2. cluster with workload identity
 az aks update -g RG -n AKS --enable-oidc-issuer --enable-workload-identity
 
 # 3. identity with access to the storage account
-az identity create -g RG -n openwiki-id
+az identity create -g RG -n wikistead-id
 az role assignment create --role "Storage Blob Data Contributor" \
   --assignee <identity-principal-id> --scope <storage-account-resource-id>
-az identity federated-credential create -g RG --identity-name openwiki-id -n openwiki \
+az identity federated-credential create -g RG --identity-name wikistead-id -n wikistead \
   --issuer "$(az aks show -g RG -n AKS --query oidcIssuerProfile.issuerUrl -o tsv)" \
-  --subject system:serviceaccount:openwiki:openwiki
+  --subject system:serviceaccount:wikistead:wikistead
 
 # 4. secrets
-kubectl create namespace openwiki
-kubectl -n openwiki create secret generic openwiki \
+kubectl create namespace wikistead
+kubectl -n wikistead create secret generic wikistead \
   --from-literal=jwt="$(openssl rand -hex 32)" \
   --from-literal=mongo="mongodb+srv://..."
 
 # 5. deploy (edit image, <MANAGED_IDENTITY_CLIENT_ID>, <STORAGE_ACCOUNT>, <DOCS_HOST> first)
-kubectl -n openwiki apply -f deploy/aks.yaml
+kubectl -n wikistead apply -f deploy/aks.yaml
 ```
 
-Then expose the `openwiki` Service through your ingress or Application Gateway.
+Then expose the `wikistead` Service through your ingress or Application Gateway.
 
 ## Ingress and gateways
 
 Live co-editing uses a **WebSocket at `/collab`** on the same host and port.
 
-| In front of OpenWiki | Setting |
+| In front of Wikistead | Setting |
 | --- | --- |
 | Azure Application Gateway | WebSocket works by default; keep the backend request timeout at **60 s or more** |
 | F5 Distributed Cloud | Enable **WebSocket** on the HTTP load balancer route |

@@ -3,15 +3,15 @@
 Get the release:
 
 ```bash
-git clone https://github.com/tonyorg/OpenWiki
-cd OpenWiki
+git clone https://github.com/tonyorg/Wikistead
+cd Wikistead
 ```
 
-Or download the [.zip](https://github.com/tonyorg/OpenWiki/archive/refs/heads/main.zip) and unpack it.
+Or download the [.zip](https://github.com/tonyorg/Wikistead/archive/refs/heads/main.zip) and unpack it.
 
 ## Option 1 — Docker Compose (try it in minutes)
 
-Starts OpenWiki, MongoDB and a local Azure Blob emulator (Azurite).
+Starts Wikistead, MongoDB and a local Azure Blob emulator (Azurite).
 
 ```bash
 cp .env.example .env
@@ -19,7 +19,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Open http://localhost:4000 and sign in as `admin@openwiki.local` with your `ADMIN_PASSWORD`.
+Open http://localhost:4000 and sign in as `admin@wikistead.local` with your `ADMIN_PASSWORD`.
 
 Other storage backends layer on top of the base file:
 
@@ -33,8 +33,8 @@ docker compose -f docker-compose.yml -f docker-compose.fs.yml up --build   # loc
 Build the image once and push it to your registry:
 
 ```bash
-docker build -t <registry>/openwiki:1.0.0 .
-docker push <registry>/openwiki:1.0.0
+docker build -t <registry>/wikistead:1.0.0 .
+docker push <registry>/wikistead:1.0.0
 ```
 
 The diagram editor (draw.io, ~70 MB) is downloaded during the build. Leave it out with `--build-arg DIAGRAMS=0`.
@@ -42,13 +42,13 @@ The diagram editor (draw.io, ~70 MB) is downloaded during the build. Leave it ou
 Run it:
 
 ```bash
-docker run -d --name openwiki -p 4000:4000 \
+docker run -d --name wikistead -p 4000:4000 \
   -e MONGODB_URI="mongodb://mongo.example.com:27017" \
   -e STORAGE_BACKEND=azure \
   -e AZURE_STORAGE_CONNECTION_STRING="..." \
   -e JWT_SECRET="change-me-16-chars-min" \
   -e ADMIN_PASSWORD="change-me" \
-  <registry>/openwiki:1.0.0
+  <registry>/wikistead:1.0.0
 ```
 
 The container runs as the non-root `node` user and keeps local state in `/data`.
@@ -70,15 +70,15 @@ Run it under a process manager (systemd, PM2) and put a reverse proxy with HTTPS
 
 ```ini
 [Unit]
-Description=OpenWiki
+Description=Wikistead
 After=network.target
 
 [Service]
-WorkingDirectory=/opt/openwiki
-EnvironmentFile=/opt/openwiki/.env
-ExecStart=/usr/bin/node server/app/openwiki.mjs
+WorkingDirectory=/opt/wikistead
+EnvironmentFile=/opt/wikistead/.env
+ExecStart=/usr/bin/node server/app/wikistead.mjs
 Restart=always
-User=openwiki
+User=wikistead
 
 [Install]
 WantedBy=multi-user.target

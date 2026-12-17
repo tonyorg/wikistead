@@ -36,4 +36,4 @@ Press **Edit** (or `E`) on a page. Everyone editing the same page shares one liv
 
 ## Versions
 
-Every publish is kept. **Page history** shows who changed what, a line diff between any two versions, and **Restore**. When two people publish the same page at the same moment, OpenWiki takes them one after the other, so neither publish overwrites the other.
+Every publish is kept. **Page history** shows who changed what, a line diff between any two versions, and **Restore**. When two people publish the same page at the same moment, Wikistead takes them one after the other, so neither publish overwrites the other.

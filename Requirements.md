@@ -12,10 +12,10 @@
 
 ## Sizing
 
-| People | OpenWiki | MongoDB |
+| People | Wikistead | MongoDB |
 | --- | --- | --- |
 | Up to 100 | 1 pod (or VM), 1 vCPU, 1 GB | Single small instance or Atlas M10 |
 | 500 – 1,000 | **2 pods**, 1–2 vCPU and 1.5–2 GB each | Replica set, 2 vCPU / 4 GB, or Cosmos DB / Atlas M20 |
-| 1,000+ | 3+ pods behind the load balancer | Scale MongoDB first; OpenWiki pods are stateless |
+| 1,000+ | 3+ pods behind the load balancer | Scale MongoDB first; Wikistead pods are stateless |
 
 Large Confluence imports use more memory while they run: give the pod that runs them 3–4 GB, or run imports during quiet hours.

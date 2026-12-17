@@ -12,7 +12,7 @@ Pick one way to authenticate:
 | Connection string | `AZURE_STORAGE_CONNECTION_STRING` (`UseDevelopmentStorage=true` for Azurite) |
 | Account key | `AZURE_STORAGE_ACCOUNT` + `AZURE_STORAGE_KEY` |
 
-`AZURE_STORAGE_CONTAINER` (default `openwiki`) is created on start if missing.
+`AZURE_STORAGE_CONTAINER` (default `wikistead`) is created on start if missing.
 
 ## Amazon S3 and S3-compatible (`s3`)
 
@@ -52,7 +52,7 @@ _rag/<namespace>/<pageId>.json              cached embedding vectors
 
 ## Moving between backends
 
-1. Stop OpenWiki (or make it read-only).
+1. Stop Wikistead (or make it read-only).
 2. Copy everything: `azcopy`, `aws s3 sync`, `rclone` or `cp -r`.
-3. Change `STORAGE_BACKEND` and its variables, start OpenWiki.
+3. Change `STORAGE_BACKEND` and its variables, start Wikistead.
 4. Run **Rebuild**.

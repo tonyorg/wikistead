@@ -1,6 +1,6 @@
 # First steps
 
-1. **Sign in** as the first administrator (`ADMIN_EMAIL`, default `admin@openwiki.local`, with `ADMIN_PASSWORD`).
+1. **Sign in** as the first administrator (`ADMIN_EMAIL`, default `admin@wikistead.local`, with `ADMIN_PASSWORD`).
 2. **Change the password** in your profile, or set up [[Single sign-on]] and limit password sign-in to administrators.
 3. **Remove the demo content** if you don't need it: set `SEED_DEMO=false` before the first start, or delete the demo space in **Space settings**.
 4. **Create a workspace** (optional) in **Settings → Workspaces**, for example one per department.

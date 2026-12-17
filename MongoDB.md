@@ -1,11 +1,11 @@
 # MongoDB
 
-MongoDB holds users, groups, workspaces, spaces, the page tree, permissions, comments, drafts, templates, API tokens, the audit log and settings. **OpenWiki will not start without `MONGODB_URI`.**
+MongoDB holds users, groups, workspaces, spaces, the page tree, permissions, comments, drafts, templates, API tokens, the audit log and settings. **Wikistead will not start without `MONGODB_URI`.**
 
 | Variable | Default |
 | --- | --- |
 | `MONGODB_URI` | — (required) |
-| `MONGODB_DB` | `openwiki` |
+| `MONGODB_DB` | `wikistead` |
 
 ## Supported
 
@@ -13,7 +13,7 @@ MongoDB holds users, groups, workspaces, spaces, the page tree, permissions, com
 - **Azure Cosmos DB for MongoDB** (vCore recommended)
 - **MongoDB Atlas**
 
-Every read and write goes straight to the database; nothing is cached in memory at start. Any number of OpenWiki instances can share one database.
+Every read and write goes straight to the database; nothing is cached in memory at start. Any number of Wikistead instances can share one database.
 
 ## Connection examples
 

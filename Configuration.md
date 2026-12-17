@@ -1,6 +1,6 @@
 # Configuration
 
-OpenWiki is configured with environment variables, from the shell, a `.env` file next to `package.json`, Docker `-e`, or a Kubernetes `ConfigMap` / `Secret`. `.env.example` in the release lists every variable with comments. Settings changed in the admin screens (sign-in, AI, extensions) are stored in MongoDB and override the environment.
+Wikistead is configured with environment variables, from the shell, a `.env` file next to `package.json`, Docker `-e`, or a Kubernetes `ConfigMap` / `Secret`. `.env.example` in the release lists every variable with comments. Settings changed in the admin screens (sign-in, AI, extensions) are stored in MongoDB and override the environment.
 
 ## Server
 
@@ -10,7 +10,7 @@ OpenWiki is configured with environment variables, from the shell, a `.env` file
 | `DATA_DIR` | `./data` (`/data` in Docker) | Local state: generated JWT secret, search cache |
 | `JWT_SECRET` | generated | 16+ random characters signing sessions. **Set it, and use the same value on every instance.** |
 | `JWT_TTL` | `12h` | Session lifetime |
-| `ADMIN_EMAIL` | `admin@openwiki.local` | First administrator |
+| `ADMIN_EMAIL` | `admin@wikistead.local` | First administrator |
 | `ADMIN_PASSWORD` | `admin` | **Change it.** Used only when the first admin is created |
 | `ALLOW_SIGNUP` | `false` | Let people register themselves |
 | `SEED_DEMO` | `true` | Demo space and users on first start |

@@ -21,8 +21,8 @@
 
 ```bash
 curl https://wiki.example.com/api/health      # {"ok":true,"meta":"mongodb"}
-kubectl -n openwiki logs deploy/openwiki -f
-docker logs -f openwiki
+kubectl -n wikistead logs deploy/wikistead -f
+docker logs -f wikistead
 ```
 
 Import jobs log every request with the job ID. The **Activity** screen shows sign-ins, permission changes, exports and agent activity.

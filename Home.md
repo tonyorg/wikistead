@@ -1,12 +1,12 @@
-# OpenWiki
+# Wikistead
 
 **The self-hosted replacement for Confluence and GitBook.** Spaces and page trees with inherited permissions, a modern block editor with real-time co-editing, lossless Confluence import, single sign-on, and a built-in MCP server for AI agents. Pages are stored as Markdown in your own Azure Blob Storage, Amazon S3 or file share; metadata lives in MongoDB.
 
-- **Website:** https://tonyorg.github.io/OpenWiki/
-- **Download:** [github.com/tonyorg/OpenWiki](https://github.com/tonyorg/OpenWiki) · [.zip](https://github.com/tonyorg/OpenWiki/archive/refs/heads/main.zip)
+- **Website:** https://tonyorg.github.io/Wikistead/
+- **Download:** [github.com/tonyorg/Wikistead](https://github.com/tonyorg/Wikistead) · [.zip](https://github.com/tonyorg/Wikistead/archive/refs/heads/main.zip)
 - **Support:** admin@tenyspace.com
 
-## Why OpenWiki
+## Why Wikistead
 
 | | |
 | --- | --- |
@@ -32,7 +32,7 @@
 - [[Single sign-on]] — Entra ID, Okta, OIDC
 - [[Permissions]] — spaces, groups, inherited restrictions
 
-**Using OpenWiki**
+**Using Wikistead**
 - [[Editor]]
 - [[Importing content]] — Confluence, SharePoint, GitBook, Markdown, Word
 - [[AI agents and MCP]]

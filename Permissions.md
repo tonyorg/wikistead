@@ -17,7 +17,7 @@ Any permission implies View.
 - **Users and groups** carry permissions that apply in every space the person can see. A person's effective permissions are their own plus all of their groups'.
 - **Space grants** add permissions per user, group or anyone. **Public** spaces are visible to everyone with View; **private** spaces only through a grant.
 - The built-in **`page-editors`** group has Write, Edit and Delete wherever its members can view.
-- SSO groups (Entra ID, Okta) map to OpenWiki groups — see [[Single sign-on]].
+- SSO groups (Entra ID, Okta) map to Wikistead groups — see [[Single sign-on]].
 
 ## Page restrictions
 

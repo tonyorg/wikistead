@@ -14,7 +14,7 @@
 - [[Single sign-on]]
 - [[Permissions]]
 
-**Using OpenWiki**
+**Using Wikistead**
 - [[Editor]]
 - [[Importing content]]
 - [[AI agents and MCP]]
@@ -25,4 +25,4 @@
 - [[Support and licence]]
 
 ---
-[Website](https://tonyorg.github.io/OpenWiki/) · [Download](https://github.com/tonyorg/OpenWiki/archive/refs/heads/main.zip)
+[Website](https://tonyorg.github.io/Wikistead/) · [Download](https://github.com/tonyorg/Wikistead/archive/refs/heads/main.zip)
