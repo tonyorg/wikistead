@@ -1,0 +1,23 @@
+services:
+  openwiki:
+    build: .
+    ports: ["4000:4000"]
+    env_file: .env
+    environment:
+      STORAGE_BACKEND: azure
+      AZURE_STORAGE_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://azurite:10000/devstoreaccount1;
+      MONGODB_URI: mongodb://mongo:27017
+    depends_on: [azurite, mongo]
+  # Local Azure Blob emulator — replace with a real storage account in production, or use
+  # docker-compose.s3.yml (MinIO / S3) or docker-compose.fs.yml (plain files) on top of this file
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
+    command: azurite-blob --blobHost 0.0.0.0 --location /data --skipApiVersionCheck --loose
+    ports: ["10000:10000"]
+    volumes: ["azurite-data:/data"]
+  mongo:
+    image: mongo:7
+    volumes: ["mongo-data:/data/db"]
+volumes:
+  azurite-data:
+  mongo-data:

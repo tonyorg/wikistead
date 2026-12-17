@@ -1,0 +1,56 @@
+{
+  "id": "diagrams",
+  "name": "Network diagrams",
+  "description": "Draw architecture and network diagrams (Azure, AWS, Google Cloud, Kubernetes, Cisco, on-premises racks and networks) with a full diagram editor based on draw.io. Diagrams are saved as editable SVG attachments on the page.",
+  "version": "1.0.0",
+  "icon": "diagram",
+  "defaultEnabled": true,
+  "provides": [
+    "Diagram block in the editor (Elements panel and /network)",
+    "Self-hosted diagram editor at /ext/diagrams/editor/ — diagrams never leave OpenWiki",
+    "Starter templates for Azure, AWS and on-premises networks"
+  ],
+  "settings": {
+    "libraries": {
+      "type": "tags",
+      "label": "Shape libraries shown",
+      "default": [
+        "general",
+        "basic",
+        "arrows2",
+        "network",
+        "network2",
+        "azure2",
+        "aws4",
+        "gcp2",
+        "kubernetes",
+        "cisco19",
+        "rack",
+        "active_directory",
+        "office"
+      ]
+    },
+    "sketch": {
+      "type": "boolean",
+      "label": "Offer the hand-drawn (sketch) style",
+      "default": false
+    }
+  },
+  "licenses": [
+    {
+      "name": "draw.io / diagrams.net",
+      "license": "Apache-2.0",
+      "url": "https://github.com/jgraph/drawio"
+    },
+    {
+      "name": "draw.io templates",
+      "license": "CC-BY-4.0",
+      "url": "https://github.com/jgraph/drawio/tree/dev/src/main/webapp/templates"
+    },
+    {
+      "name": "Azure, AWS, Google Cloud and Cisco icons",
+      "license": "Vendor icon terms (architecture diagrams permitted)",
+      "url": "https://learn.microsoft.com/azure/architecture/icons/"
+    }
+  ]
+}

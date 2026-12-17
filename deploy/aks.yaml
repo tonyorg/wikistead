@@ -1,0 +1,60 @@
+# OpenWiki on AKS with Azure Blob + workload identity (no secrets in the cluster).
+# Prereqs: storage account + container, a user-assigned managed identity with
+# "Storage Blob Data Contributor" on the account, and a federated credential for
+# the service account below (aks --enable-oidc-issuer --enable-workload-identity).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: openwiki
+  annotations:
+    azure.workload.identity/client-id: <MANAGED_IDENTITY_CLIENT_ID>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openwiki
+spec:
+  replicas: 2   # metadata lives in MongoDB, so instances can scale out
+  selector: { matchLabels: { app: openwiki } }
+  template:
+    metadata:
+      labels: { app: openwiki, azure.workload.identity/use: "true" }
+    spec:
+      serviceAccountName: openwiki
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: openwiki
+          image: ghcr.io/tonyorg/openwiki:1.0.0
+          ports: [{ containerPort: 4000 }]
+          env:
+            - { name: STORAGE_BACKEND, value: azure }
+            - { name: AZURE_STORAGE_ACCOUNT, value: <STORAGE_ACCOUNT> }
+            - { name: AZURE_STORAGE_CONTAINER, value: openwiki }
+            - { name: JWT_SECRET, valueFrom: { secretKeyRef: { name: openwiki, key: jwt } } }
+            - { name: MONGODB_URI, valueFrom: { secretKeyRef: { name: openwiki, key: mongo } } }   # Cosmos DB for MongoDB / Atlas / replica set
+            # RAG embeddings via Azure OpenAI with the pod's workload identity (role: Cognitive Services OpenAI User)
+            # - { name: AZURE_OPENAI_ENDPOINT, value: https://<OPENAI_RESOURCE>.openai.azure.com }
+            # - { name: AZURE_OPENAI_EMBEDDINGS_DEPLOYMENT, value: text-embedding-3-small }
+            # - { name: EMBEDDINGS_DIMENSIONS, value: "512" }
+            - { name: PUBLIC_URL, value: https://<DOCS_HOST> }
+            # Single sign-on with Entra ID (redirect URI: https://<DOCS_HOST>/api/auth/sso/entra/callback)
+            # - { name: SSO_ENTRA_TENANT_ID, value: <TENANT_ID> }
+            # - { name: SSO_ENTRA_CLIENT_ID, value: <APP_CLIENT_ID> }
+            # - { name: SSO_ENTRA_CLIENT_SECRET, valueFrom: { secretKeyRef: { name: openwiki-sso, key: entra-client-secret } } }
+            # - { name: SSO_ENTRA_ADMIN_GROUPS, value: <ADMIN_GROUP_OBJECT_ID> }
+            # - { name: PASSWORD_LOGIN, value: admins }
+          readinessProbe: { httpGet: { path: /api/health, port: 4000 } }
+          # leave the load balancer before stopping; on SIGTERM open shared drafts (co-editing) are stored first
+          lifecycle: { preStop: { exec: { command: ["sh", "-c", "sleep 5"] } } }
+# Real-time co-editing uses a WebSocket at /collab on the same host and port:
+#  - Application Gateway passes WebSockets with no setting; keep the backend request timeout at 60 s or more.
+#  - F5 Distributed Cloud: enable WebSocket on the HTTP load balancer route that serves the site (or /collab).
+#  - NGINX ingress: nginx.ingress.kubernetes.io/proxy-read-timeout and proxy-send-timeout: "3600".
+#  - No sticky sessions or Redis needed: instances share each shared draft through MongoDB (about 2 s apart).
+---
+apiVersion: v1
+kind: Service
+metadata: { name: openwiki }
+spec:
+  selector: { app: openwiki }
+  ports: [{ port: 80, targetPort: 4000 }]

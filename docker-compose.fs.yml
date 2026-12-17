@@ -1,0 +1,11 @@
+# OpenWiki storing content as plain files in ./content on the host instead of Azurite:
+#   docker compose -f docker-compose.yml -f docker-compose.fs.yml up --build
+# Pages are Markdown files under ./content/spaces/<SPACE>/<id>.md; back the folder up like any other.
+services:
+  openwiki:
+    environment:
+      STORAGE_BACKEND: fs
+      STORAGE_PATH: /content
+    volumes: ["./content:/content"]
+    depends_on: !override [mongo]
+  azurite: !reset null
