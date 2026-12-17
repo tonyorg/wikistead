@@ -20,7 +20,7 @@ own Azure Blob Storage, Amazon S3 or file share.
 ## Quick start with Docker Compose
 
 ```bash
-git clone https://github.com/tonyorg/openwiki && cd openwiki
+git clone https://github.com/tonyorg/OpenWiki && cd OpenWiki
 cp .env.example .env              # set JWT_SECRET and ADMIN_PASSWORD
 docker compose up --build         # OpenWiki, MongoDB and a local Azure Blob emulator
 ```
