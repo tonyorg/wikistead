@@ -5,12 +5,8 @@ self-hosted fonts in `assets/fonts/` (SIL Open Font License, see the `OFL-*.txt`
 
 ## Before publishing
 
-Download links point to `tonyorg/openwiki` (GitHub Releases and `ghcr.io/tonyorg/openwiki`). Replace the support
-address placeholder everywhere in `index.html`:
-
-```bash
-sed -i 's#admin@tenyspace.com#you@your-domain.example#g' index.html
-```
+Download links point to `tonyorg/OpenWiki` (the `main` branch and its .zip). The support contact is
+`admin@tenyspace.com`.
 
 ## Publishing
 
