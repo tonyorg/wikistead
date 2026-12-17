@@ -2,8 +2,6 @@ OpenWiki Free Use License 1.0
 
 Copyright 2026 The OpenWiki Authors. All rights reserved.
 
-DRAFT — have this reviewed by a lawyer before relying on it.
-
 1. Definitions
 "Software" means the compiled OpenWiki release published in this repository and its Docker
 images, including the server, web application, extensions, configuration examples and
