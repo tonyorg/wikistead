@@ -5,5 +5,5 @@ import, single sign-on with inherited permissions, an MCP server for AI agents, 
 own Azure Blob Storage, Amazon S3 or file share.
 
 - **Website:** https://tonyorg.github.io/OpenWiki/ (source: `index.html` and `assets/` on this branch; see [SITE.md](SITE.md))
-- **Download:** [Releases](https://github.com/tonyorg/openwiki/releases) and `ghcr.io/tonyorg/openwiki`
+- **Download:** [github.com/tonyorg/OpenWiki](https://github.com/tonyorg/OpenWiki) ([.zip](https://github.com/tonyorg/OpenWiki/archive/refs/heads/main.zip))
 - **Support:** see the support section on the website

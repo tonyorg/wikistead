@@ -549,14 +549,15 @@ Service** behind F5 Distributed Cloud…
       <div class="deploy">
         <div class="term">
           <div class="term-bar"><span>Try it locally</span><button type="button" data-copy="quick">Copy</button></div>
-<pre id="quick"><span class="c"># a database for metadata</span>
-docker run -d --name openwiki-mongo -p 27017:27017 mongo:7
+<pre id="quick"><span class="c"># get the release</span>
+git clone https://github.com/tonyorg/OpenWiki
+cd OpenWiki
 
-<span class="c"># OpenWiki, storing pages in a local folder</span>
-docker run -d --name openwiki -p 4000:4000 \
-  -e MONGODB_URI=mongodb://host.docker.internal:27017 \
-  -e STORAGE_BACKEND=fs -v openwiki-data:/data \
-  ghcr.io/tonyorg/openwiki:latest
+<span class="c"># set JWT_SECRET and ADMIN_PASSWORD</span>
+cp .env.example .env
+
+<span class="c"># OpenWiki, MongoDB and local blob storage</span>
+docker compose up --build
 
 <span class="c"># open http://localhost:4000</span></pre>
         </div>
@@ -585,9 +586,9 @@ docker run -d --name openwiki -p 4000:4000 \
         <h2>Download OpenWiki</h2>
         <p class="lede">Free to download and run. You get the same complete build every customer uses.</p>
         <ul class="dl">
-          <li><div><b>Docker image</b><span>For Docker hosts and Kubernetes</span></div><a href="https://github.com/tonyorg/openwiki/pkgs/container/openwiki">ghcr.io/tonyorg/openwiki</a></li>
-          <li><div><b>Release package</b><span>Built server and web app, Kubernetes examples, release notes</span></div><a href="https://github.com/tonyorg/openwiki/releases/latest">Latest release</a></li>
-          <li><div><b>Installation guide</b><span>Storage, MongoDB, single sign-on and Kubernetes</span></div><a href="https://github.com/tonyorg/openwiki#readme">Read the guide</a></li>
+          <li><div><b>Docker image</b><span>Build it with the included Dockerfile, for Docker hosts and Kubernetes</span></div><a href="https://github.com/tonyorg/OpenWiki#quick-start-with-docker-compose">Docker quick start</a></li>
+          <li><div><b>Release package</b><span>Built server and web app, Dockerfile and Kubernetes examples</span></div><a href="https://github.com/tonyorg/OpenWiki/archive/refs/heads/main.zip">Download .zip</a></li>
+          <li><div><b>Installation guide</b><span>Storage, MongoDB, single sign-on and Kubernetes</span></div><a href="https://github.com/tonyorg/OpenWiki#readme">Read the guide</a></li>
         </ul>
         <p class="foot-note" style="color:#a9c0c9">Provided as a compiled build. Use is subject to the licence included in the package.</p>
       </div>
@@ -644,7 +645,7 @@ docker run -d --name openwiki -p 4000:4000 \
 <footer>
   <div class="wrap">
     <p>© <span id="year">2026</span> OpenWiki. Confluence and Data Center are trademarks of Atlassian; GitBook is a trademark of GitBook. OpenWiki is independent and not affiliated with them. Data Center dates from <a href="https://www.atlassian.com/licensing/data-center-end-of-life">Atlassian's end-of-life page</a>.</p>
-    <nav aria-label="Footer"><a href="#download">Download</a><a href="#support">Support</a><a href="mailto:admin@tenyspace.com">Contact</a><a href="https://github.com/tonyorg/openwiki/releases">Releases</a></nav>
+    <nav aria-label="Footer"><a href="#download">Download</a><a href="#support">Support</a><a href="mailto:admin@tenyspace.com">Contact</a><a href="https://github.com/tonyorg/OpenWiki">GitHub</a></nav>
   </div>
 </footer>
 
