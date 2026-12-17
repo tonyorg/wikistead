@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenWiki — the self-hosted replacement for Confluence and GitBook</title>
+<meta name="description" content="OpenWiki is a self-hosted knowledge base that replaces Confluence and GitBook: a modern editor, real-time co-editing, lossless Confluence import, SSO and inherited permissions, an MCP server for AI agents, and pages stored as Markdown in your own Azure Blob, S3 or file system.">
+<meta property="og:title" content="OpenWiki — the self-hosted replacement for Confluence and GitBook">
+<meta property="og:description" content="Pages stored as Markdown in your own cloud. Real-time co-editing, lossless Confluence import, SSO, inherited permissions and an MCP server for AI agents.">
+<meta property="og:image" content="assets/screens/reader.webp">
+<meta name="theme-color" content="#0e6577">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Space Grotesk"; src: url(assets/fonts/space-grotesk-latin-wght-normal.woff2) format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "Inter"; src: url(assets/fonts/inter-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url(assets/fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2"); font-weight: 100 800; font-display: swap; }
+
+:root {
+  --teal: #0e6577;      /* product accent */
+  --teal-deep: #0a4b59;
+  --ink: #13232b;       /* text, dark panels */
+  --slate: #4a5d68;     /* secondary text */
+  --mist: #dbe6eb;      /* rules, frames */
+  --paper: #f3f6f8;     /* page */
+  --white: #ffffff;
+  --amber: #f2b33d;     /* the one warning moment: Data Center end of life */
+  --code-bg: #0f1d24;
+  --display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --text: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --wrap: 1180px;
+  --measure: 62ch;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 var(--text); -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; display: block; }
+a { color: var(--teal); text-underline-offset: 3px; }
+a:hover { color: var(--teal-deep); }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 4px; }
+.wrap { width: min(var(--wrap), 100% - 48px); margin-inline: auto; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--white); padding: 8px 14px; z-index: 50; }
+.skip:focus { left: 12px; }
+
+/* type scale (1.25) */
+h1, h2, h3 { font-family: var(--display); color: var(--ink); margin: 0; letter-spacing: -0.02em; }
+h1 { font-size: clamp(2.6rem, 5.6vw, 4.6rem); line-height: 1.02; font-weight: 600; }
+h2 { font-size: clamp(1.9rem, 3.4vw, 2.75rem); line-height: 1.1; font-weight: 600; }
+h3 { font-size: 1.3rem; line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; }
+p { margin: 0 0 1em; max-width: var(--measure); }
+.lede { font-size: 1.2rem; line-height: 1.55; color: var(--slate); }
+code, pre { font-family: var(--mono); }
+code { font-size: .88em; background: var(--mist); padding: .1em .35em; border-radius: 4px; }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; gap: 10px; font: 600 1rem/1 var(--text); padding: 15px 22px; border-radius: 8px; text-decoration: none; border: 1.5px solid transparent; cursor: pointer; }
+.btn-primary { background: var(--teal); color: var(--white); }
+.btn-primary:hover { background: var(--teal-deep); color: var(--white); }
+.btn-ghost { border-color: var(--ink); color: var(--ink); background: transparent; }
+.btn-ghost:hover { background: var(--ink); color: var(--white); }
+.btn svg { width: 18px; height: 18px; }
+
+/* header */
+.top { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid transparent; }
+.top.scrolled { border-bottom-color: var(--mist); }
+.top .wrap { display: flex; align-items: center; gap: 28px; height: 68px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 600 1.2rem var(--display); color: var(--ink); text-decoration: none; letter-spacing: -0.02em; }
+.brand-mark { width: 32px; height: 32px; border-radius: 9px; background: var(--teal); color: #fff; display: grid; place-items: center; font: 700 17px var(--display); }
+.nav { display: flex; gap: 22px; margin-left: auto; }
+.nav a { color: var(--slate); text-decoration: none; font-weight: 500; font-size: .97rem; }
+.nav a:hover { color: var(--ink); }
+.top .btn { padding: 11px 16px; font-size: .95rem; }
+.menu-btn { display: none; margin-left: auto; background: none; border: 0; padding: 8px; color: var(--ink); }
+@media (max-width: 900px) {
+  .nav { display: none; position: absolute; top: 68px; left: 0; right: 0; flex-direction: column; gap: 0; background: var(--paper); border-bottom: 1px solid var(--mist); padding: 8px 24px 16px; }
+  .nav.open { display: flex; }
+  .nav a { padding: 12px 0; font-size: 1.05rem; }
+  .menu-btn { display: block; }
+  .top .btn { display: none; }
+}
+
+/* hero: the page and the file it is */
+.hero { padding: 72px 0 40px; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; }
+.hero h1 { margin-bottom: 26px; }
+.hero .lede { margin-bottom: 32px; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+.hero-facts { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; color: var(--slate); font-size: .95rem; }
+.hero-facts li { display: flex; gap: 10px; align-items: baseline; }
+.hero-facts li::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--teal); flex: none; transform: translateY(-2px); }
+.stage { position: relative; }
+.shot { border-radius: 12px; overflow: hidden; background: var(--white); box-shadow: 0 1px 0 var(--mist), 0 30px 60px -30px rgba(19, 35, 43, .45); border: 1px solid var(--mist); }
+.shot img { width: 100%; height: auto; }
+.file { position: absolute; left: -48px; bottom: -36px; width: min(380px, 70%); background: var(--code-bg); color: #cfe3ea; border-radius: 10px; box-shadow: 0 24px 48px -20px rgba(0, 0, 0, .55); font: 400 12.5px/1.65 var(--mono); overflow: hidden; }
+.file-bar { display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: #16303a; color: #8fb4c1; font-size: 12px; }
+.file-bar svg { width: 14px; height: 14px; }
+.file pre { margin: 0; padding: 12px 16px 14px; white-space: pre-wrap; }
+.file .k { color: #7cc7d6; } .file .s { color: #f2d28b; } .file .h { color: #ffffff; font-weight: 600; } .file .c { color: #6f8f9b; }
+@media (max-width: 980px) {
+  .hero { padding-top: 40px; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .file { left: 12px; bottom: -28px; }
+}
+@media (max-width: 520px) { .hero-facts { grid-template-columns: 1fr; } .file { position: relative; left: 0; bottom: 0; width: 100%; margin-top: -40px; } }
+
+/* sections */
+section { scroll-margin-top: 80px; }
+.band { padding: 104px 0; }
+.band-head { margin-bottom: 48px; max-width: 760px; }
+.band-head h2 { margin-bottom: 18px; }
+.band-white { background: var(--white); border-block: 1px solid var(--mist); }
+.band-ink { background: var(--ink); color: #d6e4ea; }
+.band-ink h2, .band-ink h3 { color: #fff; }
+.band-ink .lede { color: #a9c0c9; }
+.band-ink a { color: #7cc7d6; }
+
+/* Data Center notice */
+.notice { background: var(--ink); color: #d6e4ea; }
+.notice .wrap { display: grid; grid-template-columns: auto 1fr auto; gap: 28px; align-items: center; padding: 26px 0; }
+.notice-date { font: 600 1.05rem/1.2 var(--display); color: var(--ink); background: var(--amber); padding: 10px 14px; border-radius: 6px; white-space: nowrap; }
+.notice p { margin: 0; max-width: 70ch; }
+.notice a.btn { background: transparent; border-color: #d6e4ea; color: #fff; padding: 12px 18px; }
+.notice a.btn:hover { background: #fff; color: var(--ink); }
+@media (max-width: 820px) { .notice .wrap { grid-template-columns: 1fr; gap: 14px; } }
+
+/* use cases: pick one, see it */
+.cases { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 48px; align-items: start; }
+.case-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--mist); }
+.case-list button { width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--mist); padding: 18px 4px 18px 18px; cursor: pointer; font: inherit; color: var(--ink); position: relative; }
+.case-list button::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 2px; background: transparent; }
+.case-list button[aria-selected="true"]::before { background: var(--teal); }
+.case-list b { display: block; font: 600 1.1rem/1.3 var(--display); margin-bottom: 4px; }
+.case-list span { color: var(--slate); font-size: .95rem; display: block; }
+.case-list button[aria-selected="false"] span { display: none; }
+.case-view .shot { position: sticky; top: 96px; }
+@media (max-width: 900px) { .cases { grid-template-columns: minmax(0, 1fr); } .case-view .shot { position: static; } }
+
+/* feature rows */
+.feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: center; padding: 56px 0; border-top: 1px solid var(--mist); }
+.band-head + .feature { border-top: 0; padding-top: 0; }
+.feature.flip .feature-text { order: 2; }
+.feature h3 { font-size: 1.75rem; line-height: 1.15; margin-bottom: 16px; letter-spacing: -0.02em; }
+.feature ul { margin: 18px 0 0; padding: 0; list-style: none; }
+.feature li { padding: 9px 0 9px 28px; position: relative; border-top: 1px solid var(--mist); color: var(--slate); }
+.feature li strong { color: var(--ink); font-weight: 600; }
+.feature li::before { content: ""; position: absolute; left: 2px; top: 17px; width: 12px; height: 7px; border-left: 2px solid var(--teal); border-bottom: 2px solid var(--teal); transform: rotate(-45deg); }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 900px) { .feature, .feature.flip { grid-template-columns: minmax(0, 1fr); gap: 28px; } .feature.flip .feature-text { order: 0; } }
+
+/* gallery */
+.gallery { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+.gallery figure { margin: 0; grid-column: span 4; }
+.gallery figure.wide { grid-column: span 8; }
+.gallery figure.tall { grid-column: span 4; grid-row: span 2; }
+.gallery button { padding: 0; border: 0; background: none; cursor: zoom-in; width: 100%; display: block; }
+.gallery figcaption { margin-top: 10px; font-size: .92rem; color: #a9c0c9; }
+.band-ink .shot { border-color: #24414c; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .7); }
+@media (max-width: 900px) { .gallery figure, .gallery figure.wide, .gallery figure.tall { grid-column: span 12; grid-row: auto; } }
+.lightbox { position: fixed; inset: 0; z-index: 60; background: rgba(8, 18, 23, .92); display: none; place-items: center; padding: 24px; }
+.lightbox.open { display: grid; }
+.lightbox img { max-height: 86vh; width: auto; border-radius: 10px; }
+.lightbox p { color: #d6e4ea; text-align: center; margin: 14px auto 0; }
+.lightbox button { position: absolute; top: 16px; right: 20px; background: none; border: 0; color: #fff; font-size: 34px; line-height: 1; cursor: pointer; padding: 8px; }
+
+/* feature index */
+.index { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 48px; }
+.index h3 { font-size: 1.05rem; padding-bottom: 10px; border-bottom: 2px solid var(--ink); margin-bottom: 10px; }
+.index ul { list-style: none; margin: 0; padding: 0; }
+.index li { padding: 7px 0; border-bottom: 1px solid var(--mist); font-size: .95rem; color: var(--slate); }
+@media (max-width: 900px) { .index { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .index { grid-template-columns: 1fr; } }
+
+/* mapping table */
+.map-tabs { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 8px; padding: 3px; margin-bottom: 24px; }
+.map-tabs button { border: 0; background: none; font: 600 .95rem var(--text); padding: 10px 18px; border-radius: 5px; cursor: pointer; color: var(--ink); }
+.map-tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--mist); border-radius: 10px; background: var(--white); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: .97rem; }
+th, td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--mist); vertical-align: top; }
+thead th { font: 600 .95rem var(--display); background: var(--paper); color: var(--ink); }
+tbody tr:last-child td { border-bottom: 0; }
+td:first-child { color: var(--slate); width: 36%; }
+.foot-note { font-size: .88rem; color: var(--slate); margin-top: 14px; }
+
+/* deploy */
+.deploy { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 48px; align-items: start; }
+.term { background: var(--code-bg); color: #cfe3ea; border-radius: 10px; overflow: hidden; }
+.term-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: #16303a; color: #8fb4c1; font: 500 13px var(--text); }
+.term-bar button { background: none; border: 1px solid #3b5d69; color: #cfe3ea; border-radius: 6px; font: 500 12.5px var(--text); padding: 5px 10px; cursor: pointer; }
+.term pre { margin: 0; padding: 18px 20px; font-size: 13.5px; line-height: 1.7; overflow-x: auto; }
+.term .c { color: #6f8f9b; }
+.specs { width: 100%; min-width: 0; }
+.specs td:first-child { width: 42%; }
+@media (max-width: 900px) { .deploy { grid-template-columns: minmax(0, 1fr); } }
+
+/* download and support */
+.get { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start; }
+.get h2 { margin-bottom: 14px; }
+.get h3 { font-size: 1.5rem; margin-bottom: 12px; }
+.dl { list-style: none; padding: 0; margin: 24px 0; }
+.dl li { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 16px 0; border-top: 1px solid #2b4651; }
+.dl li:last-child { border-bottom: 1px solid #2b4651; }
+.dl b { color: #fff; display: block; font-weight: 600; }
+.dl span { color: #a9c0c9; font-size: .93rem; }
+.dl a { color: #7cc7d6; font-weight: 600; white-space: nowrap; }
+.plans { width: 100%; min-width: 560px; color: #d6e4ea; }
+.plans th, .plans td { border-bottom-color: #2b4651; }
+.plans thead th { background: transparent; color: #fff; font-size: 1.05rem; border-bottom: 2px solid #7cc7d6; }
+.plans td:first-child { color: #a9c0c9; }
+.plans .yes { color: #7cc7d6; font-weight: 600; }
+.band-ink .table-wrap { background: transparent; border-color: #2b4651; }
+.band-ink .btn-primary { background: #7cc7d6; color: var(--ink); }
+.band-ink .btn-primary:hover { background: #fff; color: var(--ink); }
+@media (max-width: 960px) { .get { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) { .dl li { grid-template-columns: minmax(0, 1fr); gap: 6px; } .dl a { white-space: normal; overflow-wrap: anywhere; } .duo { grid-template-columns: minmax(0, 1fr); } }
+
+/* faq */
+.faq { max-width: 860px; }
+.faq details { border-top: 1px solid var(--mist); }
+.faq details:last-child { border-bottom: 1px solid var(--mist); }
+.faq summary { cursor: pointer; list-style: none; padding: 20px 40px 20px 0; font: 600 1.12rem/1.35 var(--display); position: relative; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; position: absolute; right: 6px; top: 16px; font: 400 1.6rem var(--text); color: var(--teal); }
+.faq details[open] summary::after { content: "–"; }
+.faq details p { color: var(--slate); padding-bottom: 8px; }
+
+/* closing + footer */
+.close { padding: 96px 0; text-align: left; }
+.close h2 { max-width: 16ch; margin-bottom: 20px; }
+.close .hero-cta { margin: 28px 0 0; }
+footer { border-top: 1px solid var(--mist); padding: 36px 0 48px; color: var(--slate); font-size: .9rem; }
+footer .wrap { display: grid; grid-template-columns: 1fr auto; gap: 16px 40px; }
+footer nav { display: flex; gap: 20px; flex-wrap: wrap; }
+footer nav a { color: var(--slate); }
+footer p { max-width: 80ch; margin: 0; }
+@media (max-width: 700px) { footer .wrap { grid-template-columns: 1fr; } }
+
+/* one orchestrated moment: the hero file card slides in */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.file { animation: rise .7s .35s cubic-bezier(.2, .7, .2, 1) both; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="OpenWiki home"><span class="brand-mark" aria-hidden="true">W</span>OpenWiki</a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#use-cases">Use cases</a>
+      <a href="#features">Features</a>
+      <a href="#screens">Screens</a>
+      <a href="#switch">Switching</a>
+      <a href="#deploy">Deploy</a>
+      <a href="#support">Support</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-primary" href="#download">Download free</a>
+    <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>The wiki you run, on files you own.</h1>
+        <p class="lede">OpenWiki replaces Confluence and GitBook with one self-hosted knowledge base. Your team writes in a modern editor, together and live. Every page is stored as a Markdown file in your own Azure Blob, Amazon S3 or file share.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>Download free</a>
+          <a class="btn btn-ghost" href="#support">Talk to us about support</a>
+        </div>
+        <ul class="hero-facts">
+          <li>Lossless import from Confluence</li>
+          <li>Real-time co-editing</li>
+          <li>Entra ID and Okta single sign-on</li>
+          <li>Docker and Kubernetes ready</li>
+        </ul>
+      </div>
+      <div class="stage">
+        <div class="shot"><img src="assets/screens/reader.webp" width="1600" height="1000" alt="A page in OpenWiki: the Platform architecture page with a status panel, a Mermaid request-flow diagram, a service table and the page panel with outline, labels and access."></div>
+        <div class="file" aria-label="The same page as a Markdown file in storage">
+          <div class="file-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>spaces/ENG/platform-architecture.md</div>
+<pre><span class="c">---</span>
+<span class="k">title:</span> <span class="s">Platform architecture</span>
+<span class="k">labels:</span> [architecture, azure]
+<span class="k">restrictions:</span> inherited
+<span class="c">---</span>
+Our platform runs on **Azure Kubernetes
+Service** behind F5 Distributed Cloud…
+
+<span class="h">## Request flow</span></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="notice" aria-label="Confluence Data Center end of life">
+    <div class="wrap">
+      <span class="notice-date">28 March 2029</span>
+      <p>Atlassian ends Confluence Data Center on that date: licences expire and sites become read-only, and new customers could no longer buy Data Center after 30 March 2026. OpenWiki keeps your wiki on your own infrastructure, and imports your spaces with their history.</p>
+      <a class="btn" href="#switch">Plan your move</a>
+    </div>
+  </section>
+
+  <section class="band" id="use-cases">
+    <div class="wrap">
+      <div class="band-head">
+        <h2>One place for everything your company knows</h2>
+        <p class="lede">Spaces keep each team's knowledge together, and permissions follow the page tree, so the same wiki can hold an open engineering handbook and a restricted HR policy.</p>
+      </div>
+      <div class="cases">
+        <ul class="case-list" role="tablist" aria-label="Use cases">
+          <li><button role="tab" aria-selected="true" aria-controls="case-img" data-img="handbook" data-alt="The Engineering handbook page with a banner, three cards and child pages."><b>Engineering handbooks</b><span>Architecture, standards and decision records, with diagrams, code and tables that stay readable.</span></button></li>
+          <li><button role="tab" aria-selected="false" aria-controls="case-img" data-img="steps" data-alt="The Incident response runbook with a danger panel and numbered steps."><b>Runbooks and on-call</b><span>Step-by-step incident guides that load fast on a phone at 3 a.m.</span></button></li>
+          <li><button role="tab" aria-selected="false" aria-controls="case-img" data-img="overview" data-alt="The Engineering space overview with stats, start-here pages and recent updates."><b>Team spaces</b><span>Each team gets a space with an overview, owners, recent updates and its own page tree.</span></button></li>
+          <li><button role="tab" aria-selected="false" aria-controls="case-img" data-img="collab" data-alt="Two people editing the Product hub page at once, with a named cursor and Live, 2 editing."><b>Product docs and release notes</b><span>Write requirements together in real time, then publish a new version when it's ready.</span></button></li>
+          <li><button role="tab" aria-selected="false" aria-controls="case-img" data-img="access" data-alt="The restrictions dialog showing the chain from space to page and who can view or edit."><b>Policies and HR</b><span>Restrict a page and everything under it is restricted too. The dialog shows exactly where each rule comes from.</span></button></li>
+          <li><button role="tab" aria-selected="false" aria-controls="case-img" data-img="import" data-alt="The Import screen with steps: Connect, Choose target, What to bring, Import."><b>Moving off Confluence</b><span>Bring spaces across with pages, history, comments, attachments, labels and restrictions.</span></button></li>
+        </ul>
+        <div class="case-view"><div class="shot"><img id="case-img" role="tabpanel" src="assets/screens/handbook.webp" width="1600" height="1000" alt="The Engineering handbook page with a banner, three cards and child pages."></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-white" id="features">
+    <div class="wrap">
+      <div class="band-head">
+        <h2>Everything teams used Confluence and GitBook for</h2>
+        <p class="lede">The editor, the structure, the permissions and the history, plus the parts both left out: your own storage, a plain file format and AI agents that respect who can see what.</p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-text">
+          <h3>An editor people enjoy writing in</h3>
+          <p>Type <code>/</code> for any block, or open the Elements panel to drop in ready-made layouts, banners and graphics. Switch between visual, Markdown and side-by-side at any time.</p>
+          <ul>
+            <li><strong>Blocks</strong> for tabs, steps, cards, columns, panels, expands, FAQ and code</li>
+            <li><strong>Diagrams</strong> in Mermaid and draw.io, plus Lucidchart, Miro and Figma embeds</li>
+            <li><strong>Reuse</strong> with variables, snippets and a glossary across every page</li>
+            <li><strong>Quality checks</strong> for readability, heading order and missing alt text</li>
+          </ul>
+        </div>
+        <div class="shot"><img src="assets/screens/elements.webp" loading="lazy" width="1600" height="1000" alt="The editor with the Elements panel open, showing layouts such as Hero header, Feature grid and How-to guide."></div>
+      </div>
+
+      <div class="feature flip">
+        <div class="feature-text">
+          <h3>Edit together, live</h3>
+          <p>Everyone editing a page shares one draft. You see each other's typing and named cursors, and undo only takes back your own changes. Publishing creates a version; nobody's work is overwritten.</p>
+          <ul>
+            <li><strong>Shared drafts</strong> are saved as you type and survive closing the tab</li>
+            <li><strong>Safe publishing</strong>: two people pressing Publish at once can't lose an edit</li>
+            <li><strong>Works across servers</strong> with no extra services to run</li>
+          </ul>
+        </div>
+        <div class="shot"><img src="assets/screens/collab.webp" loading="lazy" width="1600" height="1000" alt="Alice's editor showing Jordan Lee's named cursor in the banner and the status Live, 2 editing."></div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-text">
+          <h3>Permissions that follow the page tree</h3>
+          <p>Sign in with Microsoft Entra ID, Okta or any OpenID Connect provider. Give groups View, Write, Edit or Delete. Restrict a page and every page under it is hidden too, in search, exports and AI answers as well.</p>
+          <ul>
+            <li><strong>Group sync</strong> from your identity provider at every sign-in</li>
+            <li><strong>Inherited view restrictions</strong>, with the full chain shown in one dialog</li>
+            <li><strong>Audit log</strong> of every change, sign-in and export</li>
+          </ul>
+        </div>
+        <div class="shot"><img src="assets/screens/access.webp" loading="lazy" width="1600" height="1000" alt="The Restrictions dialog for Platform architecture: space, this page and pages below, with view and edit options."></div>
+      </div>
+
+      <div class="feature flip">
+        <div class="feature-text">
+          <h3>Bring Confluence across, macros and all</h3>
+          <p>Connect to Confluence Cloud or Data Center and import a whole space: page tree, full version history, comments, attachments, labels, authors and restrictions. Over 120 macros become native blocks, and anything else keeps its original source.</p>
+          <ul>
+            <li><strong>NaviTabs, Refined and UI Toolkit tabs</strong>, layouts, panels, Jira and diagrams</li>
+            <li><strong>SharePoint Online</strong> pages and document libraries</li>
+            <li><strong>GitBook, Markdown and Word</strong> from a ZIP, with links rewritten</li>
+          </ul>
+        </div>
+        <div class="shot"><img src="assets/screens/import.webp" loading="lazy" width="1600" height="1000" alt="The Import screen for Confluence with the Connect, Choose target, What to bring and Import steps."></div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-text">
+          <h3>Find anything, and let AI agents help</h3>
+          <p>Press <kbd>Ctrl</kbd> + <kbd>K</kbd> to search pages, spaces, people and comments. A built-in Model Context Protocol server lets AI agents search, read and maintain the wiki as a real user, so they only ever see what that person can see.</p>
+          <ul>
+            <li><strong>21 MCP tools</strong> to find, read, write and health-check content</li>
+            <li><strong>Hybrid search</strong>: keyword out of the box, semantic with Azure OpenAI, OpenAI-compatible APIs or Ollama</li>
+            <li><strong>Personal API tokens</strong> with read or write scope and expiry</li>
+          </ul>
+        </div>
+        <div class="duo">
+          <div class="shot"><img src="assets/screens/search.webp" loading="lazy" width="1600" height="1000" alt="Quick search for runbook, with pages, spaces and people in the results."></div>
+          <div class="shot"><img src="assets/screens/ai.webp" loading="lazy" width="1600" height="1000" alt="Settings, AI and retrieval: MCP server, personal tokens and agent write switches."></div>
+        </div>
+      </div>
+
+      <div class="feature flip">
+        <div class="feature-text">
+          <h3>Your storage, your format</h3>
+          <p>Pages live as Markdown files with front matter in Azure Blob Storage, Amazon S3 (or any S3-compatible store) or a mounted share. Metadata goes to MongoDB. Every publish is an immutable version you can compare and restore.</p>
+          <ul>
+            <li><strong>Managed identity</strong> on Azure, IAM roles on AWS, no keys in config</li>
+            <li><strong>GitBook-compatible</strong> Markdown that any editor can open</li>
+            <li><strong>Rebuild</strong> the whole wiki from storage after a restore</li>
+          </ul>
+        </div>
+        <div class="shot"><img src="assets/screens/storage.webp" loading="lazy" width="1600" height="1000" alt="Settings, Storage: Azure Blob Storage selected, connection details and MongoDB in use."></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-ink" id="screens">
+    <div class="wrap">
+      <div class="band-head">
+        <h2>See it before you install it</h2>
+        <p class="lede">Real screens from OpenWiki. Select any screen to see it full size.</p>
+      </div>
+      <div class="gallery">
+        <figure class="wide"><button data-full="home"><div class="shot"><img src="assets/screens/home.webp" loading="lazy" width="1600" height="1000" alt="Home: welcome, search, pages to pick up, spaces, recent activity and starred pages."></div></button><figcaption>Home, with the pages you were reading and what your team changed</figcaption></figure>
+        <figure class="tall"><button data-full="phone"><div class="shot"><img src="assets/screens/phone.webp" loading="lazy" width="780" height="1688" alt="The Incident response runbook on a phone."></div></button><figcaption>Runbooks on a phone</figcaption></figure>
+        <figure class="wide"><button data-full="editor"><div class="shot"><img src="assets/screens/editor.webp" loading="lazy" width="1600" height="1000" alt="Editing Platform architecture: toolbar, a Mermaid diagram with code and preview side by side, and the page settings panel."></div></button><figcaption>The editor, with a Mermaid diagram and page settings</figcaption></figure>
+        <figure><button data-full="dark"><div class="shot"><img src="assets/screens/dark.webp" loading="lazy" width="1600" height="1000" alt="The Platform architecture page in dark mode."></div></button><figcaption>Dark mode</figcaption></figure>
+        <figure><button data-full="glass"><div class="shot"><img src="assets/screens/glass.webp" loading="lazy" width="1600" height="1000" alt="The Engineering handbook in the Glass look with translucent panels."></div></button><figcaption>The Glass look</figcaption></figure>
+        <figure><button data-full="history"><div class="shot"><img src="assets/screens/history.webp" loading="lazy" width="1600" height="1000" alt="Page history panel listing versions to compare."></div></button><figcaption>Page history, compare and restore</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="all-features">
+    <div class="wrap">
+      <div class="band-head">
+        <h2>The full feature list</h2>
+        <p class="lede">Everything in the free download. Nothing is held back for a paid tier.</p>
+      </div>
+      <div class="index">
+        <div><h3>Writing</h3><ul>
+          <li>Slash menu, Markdown shortcuts and paste</li>
+          <li>Visual, Markdown and split editing</li>
+          <li>Tables with merge, resize, sort and colours</li>
+          <li>Tabs, steps, cards, columns, panels, expands</li>
+          <li>Code blocks with highlighting, math with KaTeX</li>
+          <li>Mermaid and draw.io diagrams, design embeds</li>
+          <li>Banners, graphics, image frames and filters</li>
+          <li>Variables, snippets and glossary</li>
+          <li>Find and replace, word count, content health</li>
+        </ul></div>
+        <div><h3>Working together</h3><ul>
+          <li>Real-time co-editing with named cursors</li>
+          <li>Inline and threaded comments with resolve</li>
+          <li>@mentions, status lozenges and dates</li>
+          <li>Page status, owners, reviewers and verification</li>
+          <li>Starred pages, watching and activity feed</li>
+          <li>Templates with live preview</li>
+          <li>Safe simultaneous publishing</li>
+        </ul></div>
+        <div><h3>Organising</h3><ul>
+          <li>Workspaces and spaces with overviews</li>
+          <li>Unlimited page nesting, drag and drop</li>
+          <li>Labels, children and pages-by-label blocks</li>
+          <li>Breadcrumbs, outline and previous / next</li>
+          <li>Bulk move, archive and change owner</li>
+          <li>Export to Markdown, ZIP and print</li>
+        </ul></div>
+        <div><h3>Security and admin</h3><ul>
+          <li>Entra ID, Okta and OpenID Connect sign-in</li>
+          <li>View, Write, Edit and Delete permissions</li>
+          <li>Inherited view restrictions</li>
+          <li>Group sync and admin groups</li>
+          <li>Audit log with CSV export</li>
+          <li>Session revocation and sign-in lockout</li>
+        </ul></div>
+        <div><h3>Search and AI</h3><ul>
+          <li>Instant search across pages, people, comments</li>
+          <li>Built-in MCP server with 21 tools</li>
+          <li>Keyword and semantic (hybrid) retrieval</li>
+          <li>Results trimmed to each user's permissions</li>
+          <li>Personal API tokens for agents and scripts</li>
+        </ul></div>
+        <div><h3>Running it</h3><ul>
+          <li>Azure Blob, Amazon S3 or a file share</li>
+          <li>MongoDB or Cosmos DB for MongoDB</li>
+          <li>Docker image and Kubernetes examples</li>
+          <li>Scales out with no sticky sessions</li>
+          <li>Imports from Confluence, SharePoint, ZIP</li>
+          <li>Light, dark, Glass and custom looks</li>
+        </ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-white" id="switch">
+    <div class="wrap">
+      <div class="band-head">
+        <h2>What you're used to, and where it lives now</h2>
+        <p class="lede">Your team keeps working the way it does today. Here is how familiar features map to OpenWiki.</p>
+      </div>
+      <div class="map-tabs" role="tablist" aria-label="Coming from">
+        <button role="tab" aria-selected="true" aria-controls="map-confluence" id="tab-confluence">Coming from Confluence</button>
+        <button role="tab" aria-selected="false" aria-controls="map-gitbook" id="tab-gitbook">Coming from GitBook</button>
+      </div>
+      <div class="table-wrap" id="map-confluence" role="tabpanel" aria-labelledby="tab-confluence">
+        <table>
+          <thead><tr><th scope="col">In Confluence</th><th scope="col">In OpenWiki</th></tr></thead>
+          <tbody>
+            <tr><td>Spaces and page trees</td><td>Spaces with unlimited nesting, grouped into workspaces</td></tr>
+            <tr><td>Page restrictions</td><td>Inherited view restrictions and page-level edit restrictions, imported as they are</td></tr>
+            <tr><td>Macros (panels, layouts, expand, children, excerpt, page properties, Jira)</td><td>Native blocks, converted on import</td></tr>
+            <tr><td>NaviTabs, Refined and UI Toolkit tabs, Deck</td><td>Native tabs with horizontal, vertical and pill styles</td></tr>
+            <tr><td>draw.io, Gliffy, Lucidchart, Miro</td><td>Diagram blocks and embeds; draw.io stays editable</td></tr>
+            <tr><td>Page history</td><td>Every version imported and kept as an immutable file</td></tr>
+            <tr><td>Inline and page comments</td><td>Imported with threads and resolved state</td></tr>
+            <tr><td>Blog posts</td><td>Imported under a Blog page in the space</td></tr>
+            <tr><td>Data Center on your servers</td><td>OpenWiki on your Kubernetes, VM or Docker host</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap" id="map-gitbook" role="tabpanel" aria-labelledby="tab-gitbook" hidden>
+        <table>
+          <thead><tr><th scope="col">In GitBook</th><th scope="col">In OpenWiki</th></tr></thead>
+          <tbody>
+            <tr><td>Markdown content</td><td>The same GitBook-flavoured Markdown, stored as files in your storage</td></tr>
+            <tr><td>Hints, tabs, expandables, embeds</td><td><code>{% hint %}</code>, <code>{% tabs %}</code>, <code>&lt;details&gt;</code> and <code>{% embed %}</code>, read and written as is</td></tr>
+            <tr><td><code>SUMMARY.md</code> order</td><td>Kept when you import a GitBook repository as a ZIP</td></tr>
+            <tr><td>Spaces and collections</td><td>Spaces and workspaces</td></tr>
+            <tr><td>Change requests</td><td>Drafts, real-time co-editing, versions with diff and restore</td></tr>
+            <tr><td>Public docs</td><td>Public spaces anyone can view</td></tr>
+            <tr><td>Hosted service</td><td>Your own servers and cloud account</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="foot-note">Confluence and GitBook are trademarks of their owners. OpenWiki is independent and not affiliated with or endorsed by them.</p>
+    </div>
+  </section>
+
+  <section class="band" id="deploy">
+    <div class="wrap">
+      <div class="band-head">
+        <h2>Running in minutes, ready for production</h2>
+        <p class="lede">Try it on a laptop with Docker, then deploy to AKS, EKS or any Kubernetes cluster with the examples in the package.</p>
+      </div>
+      <div class="deploy">
+        <div class="term">
+          <div class="term-bar"><span>Try it locally</span><button type="button" data-copy="quick">Copy</button></div>
+<pre id="quick"><span class="c"># a database for metadata</span>
+docker run -d --name openwiki-mongo -p 27017:27017 mongo:7
+
+<span class="c"># OpenWiki, storing pages in a local folder</span>
+docker run -d --name openwiki -p 4000:4000 \
+  -e MONGODB_URI=mongodb://host.docker.internal:27017 \
+  -e STORAGE_BACKEND=fs -v openwiki-data:/data \
+  ghcr.io/tonyorg/openwiki:latest
+
+<span class="c"># open http://localhost:4000</span></pre>
+        </div>
+        <div>
+          <div class="table-wrap">
+            <table class="specs">
+              <thead><tr><th scope="col">For 500 to 1,000 people</th><th scope="col">Suggested</th></tr></thead>
+              <tbody>
+                <tr><td>OpenWiki</td><td>2 pods, 1–2 vCPU and 1.5–2 GB memory each</td></tr>
+                <tr><td>Metadata</td><td>MongoDB replica set, Cosmos DB for MongoDB or Atlas</td></tr>
+                <tr><td>Pages and files</td><td>Azure Blob Storage, Amazon S3 or a ReadWriteMany share</td></tr>
+                <tr><td>Sign-in</td><td>Entra ID, Okta or any OpenID Connect provider</td></tr>
+                <tr><td>Network</td><td>HTTPS with WebSocket for live editing; no sticky sessions</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="foot-note">Sizes are a starting point; run a load test with your own content before going live.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-ink" id="download">
+    <div class="wrap get">
+      <div>
+        <h2>Download OpenWiki</h2>
+        <p class="lede">Free to download and run. You get the same complete build every customer uses.</p>
+        <ul class="dl">
+          <li><div><b>Docker image</b><span>For Docker hosts and Kubernetes</span></div><a href="https://github.com/tonyorg/openwiki/pkgs/container/openwiki">ghcr.io/tonyorg/openwiki</a></li>
+          <li><div><b>Release package</b><span>Built server and web app, Kubernetes examples, release notes</span></div><a href="https://github.com/tonyorg/openwiki/releases/latest">Latest release</a></li>
+          <li><div><b>Installation guide</b><span>Storage, MongoDB, single sign-on and Kubernetes</span></div><a href="https://github.com/tonyorg/openwiki#readme">Read the guide</a></li>
+        </ul>
+        <p class="foot-note" style="color:#a9c0c9">Provided as a compiled build. Use is subject to the licence included in the package.</p>
+      </div>
+      <div id="support">
+        <h3>Support from the people who build it</h3>
+        <p>Run it yourself for free, or add a support plan for help with installation, migration and production issues. Contact us for pricing.</p>
+        <div class="table-wrap">
+          <table class="plans">
+            <thead><tr><th scope="col"></th><th scope="col">Community</th><th scope="col">Business</th><th scope="col">Enterprise</th></tr></thead>
+            <tbody>
+              <tr><td>Price</td><td>Free</td><td>Contact us</td><td>Contact us</td></tr>
+              <tr><td>Documentation and updates</td><td class="yes">Included</td><td class="yes">Included</td><td class="yes">Included</td></tr>
+              <tr><td>Questions by email</td><td>—</td><td class="yes">Business days</td><td class="yes">Priority</td></tr>
+              <tr><td>Installation and upgrade help</td><td>—</td><td class="yes">Included</td><td class="yes">Included</td></tr>
+              <tr><td>Confluence migration assistance</td><td>—</td><td>Add-on</td><td class="yes">Included</td></tr>
+              <tr><td>Agreed response times</td><td>—</td><td>—</td><td class="yes">Included</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="hero-cta" style="margin-top:28px">
+          <a class="btn btn-primary" href="mailto:support@example.com?subject=OpenWiki%20support%20plan">Email us about support</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="faq">
+    <div class="wrap">
+      <div class="band-head"><h2>Questions teams ask</h2></div>
+      <div class="faq">
+        <details><summary>Is OpenWiki really free?</summary><p>Yes. The download is free and includes every feature on this page. You pay only if you want a support plan.</p></details>
+        <details><summary>Where is our content stored?</summary><p>In your own Azure Blob Storage container, Amazon S3 bucket (or S3-compatible store) or a mounted file share, as Markdown files. Users, permissions, comments and settings go to your MongoDB. Nothing is sent to us.</p></details>
+        <details><summary>Can we import our Confluence spaces?</summary><p>Yes, from Confluence Cloud and Data Center. The importer brings pages, version history, comments, attachments, labels, authors and restrictions, and converts over 120 macros to native blocks. Large spaces can be imported in parts and re-run safely.</p></details>
+        <details><summary>What do we need to run it?</summary><p>A Docker host or Kubernetes cluster, a MongoDB database (including Cosmos DB for MongoDB) and somewhere to keep files: Azure Blob, S3 or a file share. Single sign-on is optional.</p></details>
+        <details><summary>Is the source code available?</summary><p>OpenWiki is distributed as a compiled build. The source code is not published.</p></details>
+        <details><summary>How do updates work?</summary><p>New versions are published as a new Docker image and release package. Pull the new image and restart; your content and settings stay where they are.</p></details>
+        <details><summary>How do we buy support?</summary><p><a href="mailto:support@example.com?subject=OpenWiki%20support%20plan">Email us</a> with your team size and how you plan to run OpenWiki, and we'll send options and pricing.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="close band-white">
+    <div class="wrap">
+      <h2>Give your team a wiki it owns.</h2>
+      <p class="lede">Download OpenWiki, import a space, and see your own content in it this afternoon.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#download">Download free</a>
+        <a class="btn btn-ghost" href="mailto:support@example.com?subject=OpenWiki%20support%20plan">Email us about support</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© <span id="year">2026</span> OpenWiki. Confluence and Data Center are trademarks of Atlassian; GitBook is a trademark of GitBook. OpenWiki is independent and not affiliated with them. Data Center dates from <a href="https://www.atlassian.com/licensing/data-center-end-of-life">Atlassian's end-of-life page</a>.</p>
+    <nav aria-label="Footer"><a href="#download">Download</a><a href="#support">Support</a><a href="mailto:support@example.com">Contact</a><a href="https://github.com/tonyorg/openwiki/releases">Releases</a></nav>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screen preview">
+  <button type="button" aria-label="Close preview">×</button>
+  <figure style="margin:0"><img alt=""><p></p></figure>
+</div>
+
+<script>
+(() => {
+  const top = document.getElementById('top');
+  const onScroll = () => top.classList.toggle('scrolled', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // mobile menu
+  const menu = document.querySelector('.menu-btn'), nav = document.getElementById('nav');
+  menu.addEventListener('click', () => { const open = nav.classList.toggle('open'); menu.setAttribute('aria-expanded', open); });
+  nav.addEventListener('click', (e) => { if (e.target.closest('a')) { nav.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); } });
+
+  // tab groups (use cases, switching tables) with arrow keys
+  const tabs = (list, onSelect) => {
+    const items = [...list.querySelectorAll('[role="tab"]')];
+    const select = (t) => { items.forEach((x) => x.setAttribute('aria-selected', x === t)); items.forEach((x) => (x.tabIndex = x === t ? 0 : -1)); onSelect(t); };
+    items.forEach((t, i) => {
+      t.tabIndex = t.getAttribute('aria-selected') === 'true' ? 0 : -1;
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        if (d) { e.preventDefault(); const n = items[(i + d + items.length) % items.length]; n.focus(); select(n); }
+      });
+    });
+  };
+  const caseImg = document.getElementById('case-img');
+  tabs(document.querySelector('.case-list'), (t) => { caseImg.src = `assets/screens/${t.dataset.img}.webp`; caseImg.alt = t.dataset.alt; });
+  tabs(document.querySelector('.map-tabs'), (t) => {
+    document.querySelectorAll('#switch [role="tabpanel"]').forEach((p) => (p.hidden = p.id !== t.getAttribute('aria-controls')));
+  });
+
+  // gallery lightbox
+  const lb = document.getElementById('lightbox'), lbImg = lb.querySelector('img'), lbCap = lb.querySelector('p');
+  let last = null;
+  const close = () => { lb.classList.remove('open'); last?.focus(); };
+  document.querySelectorAll('.gallery button').forEach((b) => b.addEventListener('click', () => {
+    last = b; const img = b.querySelector('img');
+    lbImg.src = img.src; lbImg.alt = img.alt; lbCap.textContent = b.closest('figure').querySelector('figcaption').textContent;
+    lb.classList.add('open'); lb.querySelector('button').focus();
+  }));
+  lb.querySelector('button').addEventListener('click', close);
+  lb.addEventListener('click', (e) => { if (e.target === lb) close(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && lb.classList.contains('open')) close(); });
+
+  // copy buttons
+  document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).innerText); b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy'), 1600); } catch { b.textContent = 'Select and copy'; }
+  }));
+})();
+</script>
+</body>
+</html>
