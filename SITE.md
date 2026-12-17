@@ -15,7 +15,7 @@ sed -i 's#admin@tenyspace.com#you@your-domain.example#g' index.html
 ## Publishing
 
 Settings → Pages → Build and deployment → Source: *Deploy from a branch*, branch `www`, folder `/ (root)`. Every push
-to `www` republishes the site at `https://tonyorg.github.io/openwiki/`.
+to `www` republishes the site at `https://tonyorg.github.io/OpenWiki/`.
 
 ## Updating the screenshots
 
