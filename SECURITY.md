@@ -21,10 +21,10 @@ XSS through page content or macros, and server-side request forgery (RSS, Jira, 
 ## Hardening a deployment
 
 - Set **`JWT_SECRET`** to a long random value (required when running more than one replica). If it is unset,
-  OpenWiki generates one into `DATA_DIR/.jwt-secret`.
+  Wikistead generates one into `DATA_DIR/.jwt-secret`.
 - Change **`ADMIN_PASSWORD`** before first start, set **`SEED_DEMO=false`** and keep `ALLOW_SIGNUP=false`
   unless you want open registration.
-- Serve OpenWiki over HTTPS behind a reverse proxy or gateway, and set **`PUBLIC_URL`** so single sign-on
+- Serve Wikistead over HTTPS behind a reverse proxy or gateway, and set **`PUBLIC_URL`** so single sign-on
   redirect URIs and secure cookies use it.
 - Use **single sign-on** (Settings → Authentication & SSO, or the `SSO_*` variables) with Microsoft Entra ID or
   Okta, then set password sign-in to **administrators only** so a local admin remains as a break-glass account.
@@ -44,7 +44,7 @@ XSS through page content or macros, and server-side request forgery (RSS, Jira, 
 
 ## Built-in protections
 
-| Area | What OpenWiki does |
+| Area | What Wikistead does |
 | --- | --- |
 | Sign-in | OpenID Connect authorization code flow with PKCE (S256), state and nonce in a signed, HttpOnly, SameSite cookie; ID tokens checked against the provider's JWKS (key rotation handled), issuer, audience, expiry and nonce; Entra ID tenant pinned; e-mail domain allow-list; the session token is handed to the browser in the URL fragment so it never reaches logs |
 | Passwords | bcrypt hashes; at least 8 characters; 10 failed attempts per account (30 per address) lock sign-in for 15 minutes; failures are audited; password sign-in can be limited to administrators or turned off |

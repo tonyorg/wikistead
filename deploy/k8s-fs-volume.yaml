@@ -1,11 +1,11 @@
-# OpenWiki on Kubernetes storing content in a mounted volume (STORAGE_BACKEND=fs).
+# Wikistead on Kubernetes storing content in a mounted volume (STORAGE_BACKEND=fs).
 # Metadata lives in MongoDB (MONGODB_URI). One replica can use any ReadWriteOnce disk; for more than one replica,
 # use a ReadWriteMany share (Azure Files: storageClassName azurefile-csi; Amazon EFS: efs-sc). Page and attachment
 # files are written atomically (temp file + rename).
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: openwiki-content
+  name: wikistead-content
 spec:
   accessModes: [ReadWriteOnce]   # ReadWriteMany for a shared share
   resources: { requests: { storage: 20Gi } }
@@ -14,40 +14,40 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: openwiki
+  name: wikistead
 spec:
   replicas: 1
   strategy: { type: Recreate }   # a ReadWriteOnce disk attaches to one pod at a time
-  selector: { matchLabels: { app: openwiki } }
+  selector: { matchLabels: { app: wikistead } }
   template:
     metadata:
-      labels: { app: openwiki }
+      labels: { app: wikistead }
     spec:
       securityContext: { fsGroup: 1000 }
       terminationGracePeriodSeconds: 30
       containers:
-        - name: openwiki
-          image: ghcr.io/tonyorg/openwiki:1.0.0
+        - name: wikistead
+          image: ghcr.io/tonyorg/wikistead:1.1.0
           ports: [{ containerPort: 4000 }]
           env:
             - { name: STORAGE_BACKEND, value: fs }
             - { name: STORAGE_PATH, value: /content }
-            - { name: MONGODB_URI, valueFrom: { secretKeyRef: { name: openwiki, key: mongo } } }
+            - { name: MONGODB_URI, valueFrom: { secretKeyRef: { name: wikistead, key: mongo } } }
             - { name: PUBLIC_URL, value: https://wiki.example.com }
             - name: JWT_SECRET
-              valueFrom: { secretKeyRef: { name: openwiki, key: jwt-secret } }
+              valueFrom: { secretKeyRef: { name: wikistead, key: jwt-secret } }
           volumeMounts: [{ name: content, mountPath: /content }]
           readinessProbe: { httpGet: { path: /api/health, port: 4000 } }
           # leave the load balancer before stopping; on SIGTERM open shared drafts (co-editing) are stored first
           lifecycle: { preStop: { exec: { command: ["sh", "-c", "sleep 5"] } } }
       volumes:
         - name: content
-          persistentVolumeClaim: { claimName: openwiki-content }
+          persistentVolumeClaim: { claimName: wikistead-content }
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: openwiki
+  name: wikistead
 spec:
-  selector: { app: openwiki }
+  selector: { app: wikistead }
   ports: [{ port: 80, targetPort: 4000 }]

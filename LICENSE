@@ -1,14 +1,16 @@
-OpenWiki Free Use License 1.0
+Wikistead Free Use License 1.0
 
-Copyright 2026 The OpenWiki Authors. All rights reserved.
+Copyright 2026 The Wikistead Authors. All rights reserved.
+
+DRAFT — have this reviewed by a lawyer before relying on it.
 
 1. Definitions
-"Software" means the compiled OpenWiki release published in this repository and its Docker
+"Software" means the compiled Wikistead release published in this repository and its Docker
 images, including the server, web application, extensions, configuration examples and
 documentation. "You" means the individual or organization using the Software.
 
 2. Licence grant
-The OpenWiki Authors grant you a worldwide, royalty-free, non-exclusive, non-transferable
+The Wikistead Authors grant you a worldwide, royalty-free, non-exclusive, non-transferable
 licence to download, install, run and use the Software, for any purpose, including commercial
 and internal business use, on as many servers and for as many users as you like.
 
@@ -18,7 +20,7 @@ may change its configuration files and deployment examples.
 3. Restrictions
 You may not:
   a. sell, rent, lease, sublicense or redistribute the Software, or offer it to third parties
-     as a hosted or managed service, without written permission from the OpenWiki Authors;
+     as a hosted or managed service, without written permission from the Wikistead Authors;
   b. reverse engineer, decompile, de-minify or disassemble the Software, or try to recover
      its source code, except where the law allows this despite this restriction;
   c. modify the Software's program files or create derivative works of them;
@@ -29,7 +31,7 @@ affiliates) is not redistribution or a hosted service under (a).
 
 4. Your content
 Content you create or store with the Software belongs to you. The Software stores it in
-storage and databases you control; the OpenWiki Authors receive none of it.
+storage and databases you control; the Wikistead Authors receive none of it.
 
 5. Third-party components
 The Software includes open-source components licensed under their own terms (see
@@ -37,7 +39,7 @@ THIRD_PARTY_LICENSES.md and NOTICE). Those terms apply to those components, and 
 licence limits your rights under them.
 
 6. Support
-Support is not included. Support plans are available separately from the OpenWiki Authors (admin@tenyspace.com).
+Support is not included. Support plans are available separately from the Wikistead Authors (admin@tenyspace.com).
 
 7. No warranty
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
@@ -45,7 +47,7 @@ BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR P
 NON-INFRINGEMENT.
 
 8. Limitation of liability
-IN NO EVENT SHALL THE OPENWIKI AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+IN NO EVENT SHALL THE WIKISTEAD AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
 WHETHER IN CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
 OR ITS USE, INCLUDING LOSS OF DATA.
 
@@ -54,5 +56,5 @@ This licence ends automatically if you breach it. On termination you must stop u
 Software and delete your copies. Sections 4, 7 and 8 survive termination.
 
 10. Changes
-The OpenWiki Authors may offer future versions under different terms. The version of this
+The Wikistead Authors may offer future versions under different terms. The version of this
 licence included with a release applies to that release.

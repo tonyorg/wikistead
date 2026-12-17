@@ -1,10 +1,10 @@
-# OpenWiki
+# Wikistead
 
 The self-hosted replacement for Confluence and GitBook: a modern editor, real-time co-editing, lossless Confluence
 import, single sign-on with inherited permissions, an MCP server for AI agents, and pages stored as Markdown in your
 own Azure Blob Storage, Amazon S3 or file share.
 
-- **Website:** https://tonyorg.github.io/OpenWiki/
+- **Website:** https://tonyorg.github.io/Wikistead/
 - **This branch:** the compiled release — ready to run, no source code
 - **Licence:** free to use, including at work ([LICENSE](LICENSE)); support plans are sold separately
 
@@ -20,12 +20,12 @@ own Azure Blob Storage, Amazon S3 or file share.
 ## Quick start with Docker Compose
 
 ```bash
-git clone https://github.com/tonyorg/OpenWiki && cd OpenWiki
+git clone https://github.com/tonyorg/Wikistead && cd Wikistead
 cp .env.example .env              # set JWT_SECRET and ADMIN_PASSWORD
-docker compose up --build         # OpenWiki, MongoDB and a local Azure Blob emulator
+docker compose up --build         # Wikistead, MongoDB and a local Azure Blob emulator
 ```
 
-Open http://localhost:4000 and sign in as `admin@openwiki.local` with the `ADMIN_PASSWORD` you set.
+Open http://localhost:4000 and sign in as `admin@wikistead.local` with the `ADMIN_PASSWORD` you set.
 Other storage: add `-f docker-compose.s3.yml` (MinIO) or `-f docker-compose.fs.yml` (a local folder).
 
 ## Run with Node.js
@@ -62,7 +62,7 @@ most deployments set:
 
 [deploy/](deploy/) has examples for AKS with Azure Blob and workload identity (`aks.yaml`), EKS with S3 and IRSA
 (`eks-s3.yaml`) and a mounted volume (`k8s-fs-volume.yaml`). Build and push the image from this folder
-(`docker build -t <registry>/openwiki:1.0.0 .`), then set the image in the example.
+(`docker build -t <registry>/wikistead:1.0.0 .`), then set the image in the example.
 
 - Run two or more replicas; they share MongoDB and storage, with no sticky sessions or Redis.
 - Live editing uses a WebSocket at `/collab`. Application Gateway passes it as is (keep the backend timeout at 60 s
@@ -71,12 +71,12 @@ most deployments set:
 
 ## AI agents (MCP)
 
-OpenWiki has a built-in Model Context Protocol server at `POST /mcp`. Create a personal API token in
+Wikistead has a built-in Model Context Protocol server at `POST /mcp`. Create a personal API token in
 **Settings → API tokens & agents** and add the server to your MCP client. For clients that start a local process,
 use the stdio bridge:
 
 ```bash
-OPENWIKI_URL=https://wiki.example.com OPENWIKI_TOKEN=dvt_... node server/bin/openwiki-mcp.mjs
+WIKISTEAD_URL=https://wiki.example.com WIKISTEAD_TOKEN=dvt_... node server/bin/wikistead-mcp.mjs
 ```
 
 ## Moving from Confluence
@@ -91,16 +91,28 @@ instead of duplicating them.
 Replace the files with the new release (or pull the new image) and restart. Content stays in your storage and
 settings stay in MongoDB.
 
+### Upgrading from OpenWiki
+
+Wikistead was called OpenWiki before 1.1.0. Existing installs keep working with no changes:
+
+- With no `MONGODB_DB` or `AZURE_STORAGE_CONTAINER` set, an existing `openwiki` database or container is used
+  while a `wikistead` one doesn't exist (a warning in the log says so; set the variable to choose explicitly).
+- The hidden `.openwiki/` folder of file-system storage is renamed to `.wikistead/` on start.
+- `OPENWIKI_URL` and `OPENWIKI_TOKEN` still work for the MCP bridge; the bridge is now `server/bin/wikistead-mcp.mjs`.
+- The server is now `server/app/wikistead.mjs` (`npm start` already uses it); update service files that call the
+  old name.
+- Browser preferences carry over; people stay signed in.
+
 ## Support
 
-Run OpenWiki yourself for free, or buy a support plan for help with installation, upgrades, Confluence migration
-and production issues. Contact [admin@tenyspace.com](mailto:admin@tenyspace.com) or see the [website](https://tonyorg.github.io/OpenWiki/#support).
+Run Wikistead yourself for free, or buy a support plan for help with installation, upgrades, Confluence migration
+and production issues. Contact [admin@tenyspace.com](mailto:admin@tenyspace.com) or see the [website](https://tonyorg.github.io/Wikistead/#support).
 
 Security issues: see [SECURITY.md](SECURITY.md).
 
 ## Licence
 
-OpenWiki is free to use for any purpose, including at work, under the [OpenWiki Free Use License](LICENSE). The
+Wikistead is free to use for any purpose, including at work, under the [Wikistead Free Use License](LICENSE). The
 release is provided as compiled files; redistribution, resale, hosting it as a service for others and reverse
 engineering are not allowed without permission. Third-party components keep their own licences — see
 [NOTICE](NOTICE) and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

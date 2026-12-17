@@ -1,20 +1,20 @@
 {
-  "name": "openwiki",
-  "version": "1.0.0",
+  "name": "wikistead",
+  "version": "1.1.0",
   "private": true,
-  "description": "OpenWiki — self-hosted knowledge base and Confluence / GitBook replacement (compiled release)",
+  "description": "Wikistead — self-hosted knowledge base and Confluence / GitBook replacement (compiled release)",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "start": "node server/app/openwiki.mjs",
-    "mcp": "node server/bin/openwiki-mcp.mjs",
+    "start": "node server/app/wikistead.mjs",
+    "mcp": "node server/bin/wikistead-mcp.mjs",
     "diagrams:fetch": "node extensions/diagrams/scripts/fetch-drawio.mjs"
   },
   "bin": {
-    "openwiki-mcp": "server/bin/openwiki-mcp.mjs"
+    "wikistead-mcp": "server/bin/wikistead-mcp.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1168.0",

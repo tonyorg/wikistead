@@ -19,4 +19,4 @@ RUN mkdir -p /data && chown node:node /data
 USER node
 VOLUME /data
 EXPOSE 4000
-CMD ["node", "server/app/openwiki.mjs"]
+CMD ["node", "server/app/wikistead.mjs"]

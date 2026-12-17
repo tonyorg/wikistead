@@ -7,7 +7,7 @@
   "defaultEnabled": true,
   "provides": [
     "Diagram block in the editor (Elements panel and /network)",
-    "Self-hosted diagram editor at /ext/diagrams/editor/ — diagrams never leave OpenWiki",
+    "Self-hosted diagram editor at /ext/diagrams/editor/ — diagrams never leave Wikistead",
     "Starter templates for Azure, AWS and on-premises networks"
   ],
   "settings": {

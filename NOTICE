@@ -1,7 +1,7 @@
-OpenWiki
-Copyright 2026 The OpenWiki Authors
+Wikistead
+Copyright 2026 The Wikistead Authors
 
-The compiled OpenWiki release is licensed under the OpenWiki Free Use License 1.0 (see LICENSE):
+The compiled Wikistead release is licensed under the Wikistead Free Use License 1.0 (see LICENSE):
 free to use for any purpose, including at work; no redistribution, resale or reverse engineering.
 
 It includes third-party open-source software, distributed under their own licenses. See
@@ -15,5 +15,5 @@ THIRD_PARTY_LICENSES.md for the full list. Notably:
 - draw.io (diagrams extension, downloaded at install time) — Apache License 2.0
 
 "Confluence" is a trademark of Atlassian. "SharePoint" is a trademark of Microsoft. "GitBook" is
-a trademark of GitBook. OpenWiki is independent and not affiliated with, endorsed by or
+a trademark of GitBook. Wikistead is independent and not affiliated with, endorsed by or
 sponsored by any of them; the names are used only to describe interoperability.

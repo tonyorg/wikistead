@@ -1,6 +1,6 @@
 # Third-party licenses
 
-OpenWiki is licensed under its own [LICENSE](LICENSE). It depends on the open-source packages listed below,
+Wikistead is licensed under its own [LICENSE](LICENSE). It depends on the open-source packages listed below,
 each under its own license. This file covers the **production** dependency tree (what ships in the Docker image and
 the built web app); development-only tools such as Vite, Playwright and Azurite are not redistributed.
 
@@ -34,7 +34,7 @@ Each package's full license text is in its folder under `node_modules/`.
 | Newsreader (via `@fontsource-variable/newsreader`) | SIL Open Font License 1.1 |
 | JetBrains Mono (via `@fontsource-variable/jetbrains-mono`) | SIL Open Font License 1.1 |
 | KaTeX fonts (via `katex`) | MIT |
-| Interface icons and the 20 line illustrations (`web/src/components/icons-data.js`, `illustrations.js`) | OpenWiki Free Use License (part of OpenWiki) |
+| Interface icons and the 20 line illustrations (`web/src/components/icons-data.js`, `illustrations.js`) | Wikistead Free Use License (part of Wikistead) |
 
 ## Packages
 

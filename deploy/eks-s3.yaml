@@ -1,5 +1,5 @@
-# OpenWiki on EKS with Amazon S3 and IAM roles for service accounts (IRSA) — no keys in the cluster.
-# Prereqs: an S3 bucket, an IAM role trusted by the cluster's OIDC provider for system:serviceaccount:<ns>:openwiki,
+# Wikistead on EKS with Amazon S3 and IAM roles for service accounts (IRSA) — no keys in the cluster.
+# Prereqs: an S3 bucket, an IAM role trusted by the cluster's OIDC provider for system:serviceaccount:<ns>:wikistead,
 # with this policy (replace the bucket name):
 #   { "Version": "2012-10-17", "Statement": [
 #     { "Effect": "Allow", "Action": ["s3:ListBucket"], "Resource": "arn:aws:s3:::<BUCKET>" },
@@ -8,36 +8,36 @@
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: openwiki
+  name: wikistead
   annotations:
-    eks.amazonaws.com/role-arn: arn:aws:iam::<ACCOUNT_ID>:role/<OPENWIKI_ROLE>
+    eks.amazonaws.com/role-arn: arn:aws:iam::<ACCOUNT_ID>:role/<WIKISTEAD_ROLE>
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: openwiki
+  name: wikistead
 spec:
   replicas: 2   # metadata lives in MongoDB, so instances can scale out
-  selector: { matchLabels: { app: openwiki } }
+  selector: { matchLabels: { app: wikistead } }
   template:
     metadata:
-      labels: { app: openwiki }
+      labels: { app: wikistead }
     spec:
-      serviceAccountName: openwiki
+      serviceAccountName: wikistead
       terminationGracePeriodSeconds: 30
       containers:
-        - name: openwiki
-          image: ghcr.io/tonyorg/openwiki:1.0.0
+        - name: wikistead
+          image: ghcr.io/tonyorg/wikistead:1.1.0
           ports: [{ containerPort: 4000 }]
           env:
             - { name: STORAGE_BACKEND, value: s3 }
             - { name: S3_BUCKET, value: <BUCKET> }
             - { name: S3_REGION, value: <REGION> }
             - { name: S3_CREATE_BUCKET, value: "false" }
-            - { name: MONGODB_URI, valueFrom: { secretKeyRef: { name: openwiki, key: mongo } } }   # Atlas / DocumentDB-compatible / replica set
+            - { name: MONGODB_URI, valueFrom: { secretKeyRef: { name: wikistead, key: mongo } } }   # Atlas / DocumentDB-compatible / replica set
             - { name: PUBLIC_URL, value: https://wiki.example.com }
             - name: JWT_SECRET
-              valueFrom: { secretKeyRef: { name: openwiki, key: jwt-secret } }
+              valueFrom: { secretKeyRef: { name: wikistead, key: jwt-secret } }
           readinessProbe: { httpGet: { path: /api/health, port: 4000 } }
           # leave the load balancer before stopping; on SIGTERM open shared drafts (co-editing) are stored first
           lifecycle: { preStop: { exec: { command: ["sh", "-c", "sleep 5"] } } }
@@ -45,7 +45,7 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: openwiki
+  name: wikistead
 spec:
-  selector: { app: openwiki }
+  selector: { app: wikistead }
   ports: [{ port: 80, targetPort: 4000 }]
