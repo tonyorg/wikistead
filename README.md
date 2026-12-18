@@ -4,7 +4,7 @@ The self-hosted replacement for Confluence and GitBook: a modern editor, real-ti
 import, single sign-on with inherited permissions, an MCP server for AI agents, and pages stored as Markdown in your
 own Azure Blob Storage, Amazon S3 or file share.
 
-- **Website:** https://tonyorg.github.io/Wikistead/
+- **Website:** https://tonyorg.github.io/wikistead/
 - **This branch:** the compiled release — ready to run, no source code
 - **Licence:** free to use, including at work ([LICENSE](LICENSE)); support plans are sold separately
 
