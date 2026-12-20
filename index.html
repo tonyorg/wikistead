@@ -142,12 +142,16 @@ section { scroll-margin-top: 80px; }
 .feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: center; padding: 56px 0; border-top: 1px solid var(--mist); }
 .band-head + .feature { border-top: 0; padding-top: 0; }
 .feature.flip .feature-text { order: 2; }
-.feature h3 { font-size: 1.75rem; line-height: 1.15; margin-bottom: 16px; letter-spacing: -0.02em; }
-.feature ul { margin: 18px 0 0; padding: 0; list-style: none; }
-.feature li { padding: 9px 0 9px 28px; position: relative; border-top: 1px solid var(--mist); color: var(--slate); }
-.feature li strong { color: var(--ink); font-weight: 600; }
-.feature li::before { content: ""; position: absolute; left: 2px; top: 17px; width: 12px; height: 7px; border-left: 2px solid var(--teal); border-bottom: 2px solid var(--teal); transform: rotate(-45deg); }
-.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.feature-grid h3, .feature h3 { font-size: 1.75rem; line-height: 1.15; margin-bottom: 16px; letter-spacing: -0.02em; }
+.feature-grid ul, .feature ul { margin: 18px 0 0; padding: 0; list-style: none; }
+.feature-grid li, .feature li { padding: 9px 0 9px 28px; position: relative; border-top: 1px solid var(--mist); color: var(--slate); }
+.feature-grid li strong, .feature li strong { color: var(--ink); font-weight: 600; }
+.feature-grid li::before, .feature li::before { content: ""; position: absolute; left: 2px; top: 17px; width: 12px; height: 7px; border-left: 2px solid var(--teal); border-bottom: 2px solid var(--teal); transform: rotate(-45deg); }
+.feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 64px; }
+.feature-grid .feature-text { padding: 44px 0; border-top: 1px solid var(--mist); }
+.demo-link { margin: 8px 0 0; font-weight: 600; }
+.demo-link a { color: var(--teal); }
+@media (max-width: 900px) { .feature-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 900px) { .feature, .feature.flip { grid-template-columns: minmax(0, 1fr); gap: 28px; } .feature.flip .feature-text { order: 0; } }
 
 /* gallery */
@@ -309,11 +313,11 @@ Service** behind F5 Distributed Cloud…
   <section class="demo" id="demo" aria-labelledby="demo-title">
     <div class="wrap">
       <div class="demo-head">
-        <h2 id="demo-title">See Wikistead in two minutes</h2>
+        <h2 id="demo-title">See Wikistead in action</h2>
         <p>A walk through the real app: spaces, rich pages, live co-editing, the Markdown file behind every page, history, search, permissions, import and the MCP server.</p>
       </div>
       <div class="demo-video">
-        <video controls playsinline muted preload="metadata" poster="assets/video/demo-poster.webp" aria-label="Wikistead product demo, about two minutes, with on-screen captions">
+        <video controls playsinline muted preload="metadata" poster="assets/video/demo-poster.webp" aria-label="Wikistead product demo with on-screen captions, playing at 1.5× speed">
           <source src="assets/video/wikistead-demo.mp4" type="video/mp4">
           <a href="assets/video/wikistead-demo.mp4">Download the demo video (MP4)</a>
         </video>
@@ -340,9 +344,6 @@ Service** behind F5 Distributed Cloud…
           <li><button role="tab" aria-selected="true" aria-controls="case-img" data-img="handbook" data-alt="The Engineering handbook page with a banner, three cards and child pages."><b>Engineering handbooks</b><span>Architecture, standards and decision records, with diagrams, code and tables that stay readable.</span></button></li>
           <li><button role="tab" aria-selected="false" aria-controls="case-img" data-img="steps" data-alt="The Incident response runbook with a danger panel and numbered steps."><b>Runbooks and on-call</b><span>Step-by-step incident guides that load fast on a phone at 3 a.m.</span></button></li>
           <li><button role="tab" aria-selected="false" aria-controls="case-img" data-img="overview" data-alt="The Engineering space overview with stats, start-here pages and recent updates."><b>Team spaces</b><span>Each team gets a space with an overview, owners, recent updates and its own page tree.</span></button></li>
-          <li><button role="tab" aria-selected="false" aria-controls="case-img" data-img="collab" data-alt="Two people editing the Product hub page at once, with a named cursor and Live, 2 editing."><b>Product docs and release notes</b><span>Write requirements together in real time, then publish a new version when it's ready.</span></button></li>
-          <li><button role="tab" aria-selected="false" aria-controls="case-img" data-img="access" data-alt="The restrictions dialog showing the chain from space to page and who can view or edit."><b>Policies and HR</b><span>Restrict a page and everything under it is restricted too. The dialog shows exactly where each rule comes from.</span></button></li>
-          <li><button role="tab" aria-selected="false" aria-controls="case-img" data-img="import" data-alt="The Import screen with steps: Connect, Choose target, What to bring, Import."><b>Moving off Confluence</b><span>Bring spaces across with pages, history, comments, attachments, labels and restrictions.</span></button></li>
         </ul>
         <div class="case-view"><div class="shot"><img id="case-img" role="tabpanel" src="assets/screens/handbook.webp" width="1600" height="1000" alt="The Engineering handbook page with a banner, three cards and child pages."></div></div>
       </div>
@@ -370,7 +371,7 @@ Service** behind F5 Distributed Cloud…
         <div class="shot"><img src="assets/screens/elements.webp" loading="lazy" width="1600" height="1000" alt="The editor with the Elements panel open, showing layouts such as Hero header, Feature grid and How-to guide."></div>
       </div>
 
-      <div class="feature flip">
+      <div class="feature-grid">
         <div class="feature-text">
           <h3>Edit together, live</h3>
           <p>Everyone editing a page shares one draft. You see each other's typing and named cursors, and undo only takes back your own changes. Publishing creates a version; nobody's work is overwritten.</p>
@@ -380,10 +381,6 @@ Service** behind F5 Distributed Cloud…
             <li><strong>Works across servers</strong> with no extra services to run</li>
           </ul>
         </div>
-        <div class="shot"><img src="assets/screens/collab.webp" loading="lazy" width="1600" height="1000" alt="Alice's editor showing Jordan Lee's named cursor in the banner and the status Live, 2 editing."></div>
-      </div>
-
-      <div class="feature">
         <div class="feature-text">
           <h3>Permissions that follow the page tree</h3>
           <p>Sign in with Microsoft Entra ID, Okta or any OpenID Connect provider. Give groups View, Write, Edit or Delete. Restrict a page and every page under it is hidden too, in search, exports and AI answers as well.</p>
@@ -393,10 +390,6 @@ Service** behind F5 Distributed Cloud…
             <li><strong>Audit log</strong> of every change, sign-in and export</li>
           </ul>
         </div>
-        <div class="shot"><img src="assets/screens/access.webp" loading="lazy" width="1600" height="1000" alt="The Restrictions dialog for Platform architecture: space, this page and pages below, with view and edit options."></div>
-      </div>
-
-      <div class="feature flip">
         <div class="feature-text">
           <h3>Bring Confluence across, macros and all</h3>
           <p>Connect to Confluence Cloud or Data Center and import a whole space: page tree, full version history, comments, attachments, labels, authors and restrictions. Over 120 macros become native blocks, and anything else keeps its original source.</p>
@@ -406,10 +399,6 @@ Service** behind F5 Distributed Cloud…
             <li><strong>GitBook, Markdown and Word</strong> from a ZIP, with links rewritten</li>
           </ul>
         </div>
-        <div class="shot"><img src="assets/screens/import.webp" loading="lazy" width="1600" height="1000" alt="The Import screen for Confluence with the Connect, Choose target, What to bring and Import steps."></div>
-      </div>
-
-      <div class="feature">
         <div class="feature-text">
           <h3>Find anything, and let AI agents help</h3>
           <p>Press <kbd>Ctrl</kbd> + <kbd>K</kbd> to search pages, spaces, people and comments. A built-in Model Context Protocol server lets AI agents search, read and maintain the wiki as a real user, so they only ever see what that person can see.</p>
@@ -419,13 +408,6 @@ Service** behind F5 Distributed Cloud…
             <li><strong>Personal API tokens</strong> with read or write scope and expiry</li>
           </ul>
         </div>
-        <div class="duo">
-          <div class="shot"><img src="assets/screens/search.webp" loading="lazy" width="1600" height="1000" alt="Quick search for runbook, with pages, spaces and people in the results."></div>
-          <div class="shot"><img src="assets/screens/ai.webp" loading="lazy" width="1600" height="1000" alt="Settings, AI and retrieval: MCP server, personal tokens and agent write switches."></div>
-        </div>
-      </div>
-
-      <div class="feature flip">
         <div class="feature-text">
           <h3>Your storage, your format</h3>
           <p>Pages live as Markdown files with front matter in Azure Blob Storage, Amazon S3 (or any S3-compatible store) or a mounted share. Metadata goes to MongoDB. Every publish is an immutable version you can compare and restore.</p>
@@ -435,24 +417,21 @@ Service** behind F5 Distributed Cloud…
             <li><strong>Rebuild</strong> the whole wiki from storage after a restore</li>
           </ul>
         </div>
-        <div class="shot"><img src="assets/screens/storage.webp" loading="lazy" width="1600" height="1000" alt="Settings, Storage: Azure Blob Storage selected, connection details and MongoDB in use."></div>
       </div>
+      <p class="demo-link"><a href="#demo">See all of this in the demo video</a></p>
     </div>
   </section>
 
   <section class="band band-ink" id="screens">
     <div class="wrap">
       <div class="band-head">
-        <h2>See it before you install it</h2>
-        <p class="lede">Real screens from Wikistead. Select any screen to see it full size.</p>
+        <h2>More screens</h2>
+        <p class="lede">Wikistead on a phone, in dark mode and in the Glass look. The <a href="#demo" style="color:inherit">demo video</a> shows the rest. Select a screen to see it full size.</p>
       </div>
       <div class="gallery">
-        <figure class="wide"><button data-full="home"><div class="shot"><img src="assets/screens/home.webp" loading="lazy" width="1600" height="1000" alt="Home: welcome, search, pages to pick up, spaces, recent activity and starred pages."></div></button><figcaption>Home, with the pages you were reading and what your team changed</figcaption></figure>
         <figure class="tall"><button data-full="phone"><div class="shot"><img src="assets/screens/phone.webp" loading="lazy" width="780" height="1688" alt="The Incident response runbook on a phone."></div></button><figcaption>Runbooks on a phone</figcaption></figure>
-        <figure class="wide"><button data-full="editor"><div class="shot"><img src="assets/screens/editor.webp" loading="lazy" width="1600" height="1000" alt="Editing Platform architecture: toolbar, a Mermaid diagram with code and preview side by side, and the page settings panel."></div></button><figcaption>The editor, with a Mermaid diagram and page settings</figcaption></figure>
-        <figure><button data-full="dark"><div class="shot"><img src="assets/screens/dark.webp" loading="lazy" width="1600" height="1000" alt="The Platform architecture page in dark mode."></div></button><figcaption>Dark mode</figcaption></figure>
-        <figure><button data-full="glass"><div class="shot"><img src="assets/screens/glass.webp" loading="lazy" width="1600" height="1000" alt="The Engineering handbook in the Glass look with translucent panels."></div></button><figcaption>The Glass look</figcaption></figure>
-        <figure><button data-full="history"><div class="shot"><img src="assets/screens/history.webp" loading="lazy" width="1600" height="1000" alt="Page history panel listing versions to compare."></div></button><figcaption>Page history, compare and restore</figcaption></figure>
+        <figure class="wide"><button data-full="dark"><div class="shot"><img src="assets/screens/dark.webp" loading="lazy" width="1600" height="1000" alt="The Platform architecture page in dark mode."></div></button><figcaption>Dark mode</figcaption></figure>
+        <figure class="wide"><button data-full="glass"><div class="shot"><img src="assets/screens/glass.webp" loading="lazy" width="1600" height="1000" alt="The Engineering handbook in the Glass look with translucent panels."></div></button><figcaption>The Glass look</figcaption></figure>
       </div>
     </div>
   </section>
@@ -729,6 +708,7 @@ docker compose -f docker-compose.https.yml up -d --build</pre>
     try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).innerText); b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy'), 1600); } catch { b.textContent = 'Select and copy'; }
   }));
 })();
+  { const v = document.querySelector('#demo video'); if (v) { const fast = () => { v.defaultPlaybackRate = 1.5; v.playbackRate = 1.5; }; fast(); v.addEventListener('loadedmetadata', fast); } }
 </script>
 </body>
 </html>
