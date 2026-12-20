@@ -238,6 +238,13 @@ footer nav a { color: var(--slate); }
 footer p { max-width: 80ch; margin: 0; }
 @media (max-width: 700px) { footer .wrap { grid-template-columns: 1fr; } }
 
+/* demo video */
+.demo { padding: 24px 0 64px; }
+.demo-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 32px; margin-bottom: 20px; }
+.demo-head h2 { margin: 0; }
+.demo-head p { margin: 0; color: var(--slate); max-width: 560px; }
+.demo-video { border-radius: 14px; overflow: hidden; border: 1px solid var(--mist); background: #0b1f4d; box-shadow: 0 1px 0 var(--mist), 0 30px 60px -30px rgba(19, 35, 43, .45); }
+.demo-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
 /* one orchestrated moment: the hero file card slides in */
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 .file { animation: rise .7s .35s cubic-bezier(.2, .7, .2, 1) both; }
@@ -271,7 +278,7 @@ footer p { max-width: 80ch; margin: 0; }
         <p class="lede">Wikistead replaces Confluence and GitBook with one self-hosted knowledge base. Your team writes in a modern editor, together and live. Every page is stored as a Markdown file in your own Azure Blob, Amazon S3 or file share.</p>
         <div class="hero-cta">
           <a class="btn btn-primary" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>Download free</a>
-          <a class="btn btn-ghost" href="#support">Talk to us about support</a>
+          <a class="btn btn-ghost" href="#demo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Watch the demo</a>
         </div>
         <ul class="hero-facts">
           <li>Lossless import from Confluence</li>
@@ -294,6 +301,21 @@ Service** behind F5 Distributed Cloud…
 
 <span class="h">## Request flow</span></pre>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" id="demo" aria-labelledby="demo-title">
+    <div class="wrap">
+      <div class="demo-head">
+        <h2 id="demo-title">See Wikistead in two minutes</h2>
+        <p>A walk through the real app: spaces, rich pages, live co-editing, the Markdown file behind every page, history, search, permissions, import and the MCP server.</p>
+      </div>
+      <div class="demo-video">
+        <video controls playsinline muted preload="metadata" poster="assets/video/demo-poster.webp" aria-label="Wikistead product demo, about two minutes, with on-screen captions">
+          <source src="assets/video/wikistead-demo.mp4" type="video/mp4">
+          <a href="assets/video/wikistead-demo.mp4">Download the demo video (MP4)</a>
+        </video>
       </div>
     </div>
   </section>
