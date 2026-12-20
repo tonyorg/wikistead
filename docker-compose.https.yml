@@ -4,11 +4,11 @@
 #   2. docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
 #   3. Open https://wiki.example.com
 #
+# Port 4000 stays published as well; close it in the firewall, or remove its ports line in docker-compose.yml.
 # Works on top of docker-compose.s3.yml or docker-compose.fs.yml too. Live editing (WebSocket on /collab)
 # passes through Caddy with no extra settings.
 services:
   wikistead:
-    ports: !reset []
     environment:
       PUBLIC_URL: https://${DOMAIN:?set DOMAIN in .env, e.g. DOMAIN=wiki.example.com}
       TRUST_PROXY: "1"
