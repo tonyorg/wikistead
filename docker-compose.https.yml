@@ -1,0 +1,31 @@
+# HTTPS with Caddy in front of Wikistead. Caddy gets and renews the certificate on its own.
+#
+#   1. In .env set DOMAIN=wiki.example.com (point its DNS at this server; open ports 80 and 443)
+#   2. docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+#   3. Open https://wiki.example.com
+#
+# Works on top of docker-compose.s3.yml or docker-compose.fs.yml too. Live editing (WebSocket on /collab)
+# passes through Caddy with no extra settings.
+services:
+  wikistead:
+    ports: !reset []
+    environment:
+      PUBLIC_URL: https://${DOMAIN:?set DOMAIN in .env, e.g. DOMAIN=wiki.example.com}
+      TRUST_PROXY: "1"
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [wikistead]
+volumes:
+  caddy-data:
+  caddy-config:

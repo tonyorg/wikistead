@@ -28,6 +28,25 @@ docker compose up --build         # Wikistead, MongoDB and a local Azure Blob em
 Open http://localhost:4000 and sign in as `admin@wikistead.local` with the `ADMIN_PASSWORD` you set.
 Other storage: add `-f docker-compose.s3.yml` (MinIO) or `-f docker-compose.fs.yml` (a local folder).
 
+## HTTPS with Caddy
+
+`docker-compose.https.yml` puts [Caddy](https://caddyserver.com) in front of Wikistead. Caddy gets a free Let's Encrypt
+certificate and renews it on its own.
+
+1. Point your domain's DNS at the server and open ports 80 and 443.
+2. In `.env` set `DOMAIN=wiki.example.com` (or `DOMAIN=localhost` to try it locally).
+3. Start it:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+```
+
+Open https://wiki.example.com. `PUBLIC_URL` and `TRUST_PROXY` are set for you, port 4000 is no longer published,
+and live editing works through Caddy. Combine it with the other files, e.g.
+`-f docker-compose.yml -f docker-compose.fs.yml -f docker-compose.https.yml`. To use your own certificate, add
+`tls /certs/wiki.crt /certs/wiki.key` inside the site block in `Caddyfile` and mount the folder into the `caddy`
+service. Needs Docker Compose 2.24 or later.
+
 ## Run with Node.js
 
 ```bash

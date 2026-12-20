@@ -1,0 +1,8 @@
+# Wikistead behind Caddy with automatic HTTPS (Let's Encrypt).
+# Used by docker-compose.https.yml; set DOMAIN in .env.
+#   DOMAIN=wiki.example.com  → public certificate (DNS must point here, ports 80 and 443 open)
+#   DOMAIN=localhost         → locally trusted test certificate
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy wikistead:4000
+}
