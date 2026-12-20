@@ -1,17 +1,14 @@
-# HTTPS with Caddy in front of Wikistead. Caddy gets and renews the certificate on its own.
-#
-#   1. In .env set DOMAIN=wiki.example.com (point its DNS at this server; open ports 80 and 443)
-#   2. docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
-#   3. Open https://wiki.example.com
-#
-# Port 4000 stays published as well; close it in the firewall, or remove its ports line in docker-compose.yml.
-# Works on top of docker-compose.s3.yml or docker-compose.fs.yml too. Live editing (WebSocket on /collab)
-# passes through Caddy with no extra settings.
+# Wikistead over HTTPS: Caddy (automatic Let's Encrypt certificate), Wikistead, MongoDB and a local Azure Blob
+# emulator (Azurite), all in this one file.
+#   1. Point your domain's DNS at this server and open ports 80 and 443
+#   2. cp .env.example .env   # set DOMAIN=wiki.example.com (or localhost), JWT_SECRET and ADMIN_PASSWORD
+#   3. docker compose -f docker-compose.https.yml up -d --build
+#      (or: docker-compose -f docker-compose.https.yml up -d --build)
+#   4. open https://wiki.example.com
+# Only Caddy is reachable from outside (ports 80 and 443). Live editing (WebSocket on /collab) passes through.
+# In production point Wikistead at a real storage account (AZURE_STORAGE_ACCOUNT or
+# AZURE_STORAGE_CONNECTION_STRING in .env) and drop Azurite.
 services:
-  wikistead:
-    environment:
-      PUBLIC_URL: https://${DOMAIN:?set DOMAIN in .env, e.g. DOMAIN=wiki.example.com}
-      TRUST_PROXY: "1"
   caddy:
     image: caddy:2
     restart: unless-stopped
@@ -20,12 +17,35 @@ services:
       - "443:443"
       - "443:443/udp"
     environment:
-      DOMAIN: ${DOMAIN}
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env, e.g. DOMAIN=wiki.example.com}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
     depends_on: [wikistead]
+  wikistead:
+    build: .
+    restart: unless-stopped
+    expose: ["4000"]
+    env_file: .env
+    environment:
+      PUBLIC_URL: https://${DOMAIN}
+      TRUST_PROXY: "1"
+      STORAGE_BACKEND: azure
+      AZURE_STORAGE_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://azurite:10000/devstoreaccount1;
+      MONGODB_URI: mongodb://mongo:27017
+    depends_on: [azurite, mongo]
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
+    restart: unless-stopped
+    command: azurite-blob --blobHost 0.0.0.0 --location /data --skipApiVersionCheck --loose
+    volumes: ["azurite-data:/data"]
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes: ["mongo-data:/data/db"]
 volumes:
   caddy-data:
   caddy-config:
+  azurite-data:
+  mongo-data:

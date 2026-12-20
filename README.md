@@ -19,33 +19,40 @@ own Azure Blob Storage, Amazon S3 or file share.
 
 ## Quick start with Docker Compose
 
+Each file runs everything on its own: Wikistead, MongoDB and a local Azure Blob emulator (Azurite).
+
+| File | Address |
+| --- | --- |
+| `docker-compose.yml` | http://localhost:4000 |
+| `docker-compose.https.yml` | https://your-domain, with [Caddy](https://caddyserver.com) getting and renewing a free Let's Encrypt certificate |
+
+**HTTP**
+
 ```bash
 git clone https://github.com/tonyorg/Wikistead && cd Wikistead
 cp .env.example .env              # set JWT_SECRET and ADMIN_PASSWORD
-docker compose up --build         # Wikistead, MongoDB and a local Azure Blob emulator
+docker compose up -d --build
 ```
 
-Open http://localhost:4000 and sign in as `admin@wikistead.local` with the `ADMIN_PASSWORD` you set.
-Other storage: add `-f docker-compose.s3.yml` (MinIO) or `-f docker-compose.fs.yml` (a local folder).
-
-## HTTPS with Caddy
-
-`docker-compose.https.yml` puts [Caddy](https://caddyserver.com) in front of Wikistead. Caddy gets a free Let's Encrypt
-certificate and renews it on its own.
+**HTTPS**
 
 1. Point your domain's DNS at the server and open ports 80 and 443.
-2. In `.env` set `DOMAIN=wiki.example.com` (or `DOMAIN=localhost` to try it locally).
+2. In `.env` set `DOMAIN=wiki.example.com` (or `DOMAIN=localhost` to try it locally), `JWT_SECRET` and `ADMIN_PASSWORD`.
 3. Start it:
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.https.yml up -d --build
+docker compose -f docker-compose.https.yml up -d --build
 ```
 
-Open https://wiki.example.com. `PUBLIC_URL` and `TRUST_PROXY` are set for you and live editing works through Caddy.
-Port 4000 stays published too: close it in the firewall or remove its `ports` line in `docker-compose.yml`. Combine it with the other files, e.g.
-`-f docker-compose.yml -f docker-compose.fs.yml -f docker-compose.https.yml`. To use your own certificate, add
-`tls /certs/wiki.crt /certs/wiki.key` inside the site block in `Caddyfile` and mount the folder into the `caddy`
-service.
+Sign in as `admin@wikistead.local` with the `ADMIN_PASSWORD` you set. With the older `docker-compose` (v1) command,
+use the same arguments. Both files share the same data volumes, so you can switch from one to the other.
+
+With HTTPS only Caddy is reachable from outside; `PUBLIC_URL` and `TRUST_PROXY` are set for you and live editing works
+through Caddy. To use your own certificate, add `tls /certs/wiki.crt /certs/wiki.key` inside the site block in
+`Caddyfile` and mount the folder into the `caddy` service.
+
+Other storage (Docker Compose v2): add `-f docker-compose.s3.yml` (MinIO) or `-f docker-compose.fs.yml` (a local
+folder) after either file.
 
 ## Run with Node.js
 

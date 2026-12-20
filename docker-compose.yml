@@ -1,6 +1,13 @@
+# Wikistead over HTTP on port 4000, with MongoDB and a local Azure Blob emulator (Azurite).
+#   cp .env.example .env      # set JWT_SECRET and ADMIN_PASSWORD
+#   docker compose up -d --build        (or: docker-compose up -d --build)
+#   open http://localhost:4000
+# For HTTPS use docker-compose.https.yml instead. In production point Wikistead at a real storage account
+# (AZURE_STORAGE_ACCOUNT or AZURE_STORAGE_CONNECTION_STRING in .env) and drop Azurite.
 services:
   wikistead:
     build: .
+    restart: unless-stopped
     ports: ["4000:4000"]
     env_file: .env
     environment:
@@ -8,15 +15,14 @@ services:
       AZURE_STORAGE_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://azurite:10000/devstoreaccount1;
       MONGODB_URI: mongodb://mongo:27017
     depends_on: [azurite, mongo]
-  # Local Azure Blob emulator — replace with a real storage account in production, or use
-  # docker-compose.s3.yml (MinIO / S3) or docker-compose.fs.yml (plain files) on top of this file
   azurite:
     image: mcr.microsoft.com/azure-storage/azurite
+    restart: unless-stopped
     command: azurite-blob --blobHost 0.0.0.0 --location /data --skipApiVersionCheck --loose
-    ports: ["10000:10000"]
     volumes: ["azurite-data:/data"]
   mongo:
     image: mongo:7
+    restart: unless-stopped
     volumes: ["mongo-data:/data/db"]
 volumes:
   azurite-data:
